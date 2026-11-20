@@ -1,0 +1,12 @@
+variant,description,n_images,psnr_mean,psnr_std,ssim_mean,ssim_std,time_ms_mean,delta_psnr,delta_ssim
+full,tuned pipeline,50,19.9321,3.7732,0.8000,0.0826,32.9337,0.0000,0.0000
+no_curve,gamma curve off,50,9.0458,2.5425,0.3601,0.1573,31.1971,-10.8864,-0.4399
+no_clahe,CLAHE off,50,17.2425,3.7520,0.7615,0.1057,30.4120,-2.6896,-0.0384
+no_denoise,denoising off,50,19.4357,3.4814,0.6272,0.1349,20.3020,-0.4965,-0.1727
+curve_only,only the curve (CLAHE and denoising off),50,17.0838,3.6839,0.6570,0.1140,17.9697,-2.8484,-0.1430
+other_color_space,lab -> hsv,50,18.2584,4.1582,0.7398,0.1023,25.7408,-1.6738,-0.0601
+no_fixes,"epsilon=0, chroma strength=0 (other params as tuned here)",50,19.3203,3.4336,0.7991,0.0808,28.2401,-0.6119,-0.0008
+only_blotch_fix,"epsilon=0.001, target_mean=0.6, chroma strength=0",50,18.6542,3.5102,0.7809,0.0884,29.2077,-1.2779,-0.0191
+only_color_fix,"epsilon=0, chroma strength=0.5 [same as full]",50,19.9321,3.7732,0.8000,0.0826,34.2632,0.0000,0.0000
+both_fixes,"epsilon=0.001, target_mean=0.6, chroma strength=0.5",50,19.1848,3.7895,0.7826,0.0913,34.2452,-0.7474,-0.0174
+v1_original,original v1 with its own tuned settings (reference),50,19.3203,3.4336,0.7991,0.0808,29.1460,-0.6119,-0.0008

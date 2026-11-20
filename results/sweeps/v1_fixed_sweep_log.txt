@@ -1,0 +1,24 @@
+Loaded 50 val pairs; selecting by psnr_mean
+[pass 1] curve   : 46 settings,   159 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=1', 'denoise': 'bilateral pre sc=0.02', 'epsilon': 0.0, 'chroma_strength': 0.0}  PSNR 19.320  SSIM 0.7991
+[pass 1] epsilon : 56 settings,   166 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=1', 'denoise': 'bilateral pre sc=0.02', 'epsilon': 0.0, 'chroma_strength': 0.0}  PSNR 19.320  SSIM 0.7991
+    WARNING: epsilon=0.0 is at the edge of its grid [0.0, 0.001, 0.002, 0.004, 0.008, 0.016, 0.032]
+    WARNING: target_mean (joint)=0.45 is at the edge of its grid [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8]
+[pass 1] clahe   : 31 settings,    99 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=1', 'denoise': 'bilateral pre sc=0.02', 'epsilon': 0.0, 'chroma_strength': 0.0}  PSNR 19.320  SSIM 0.7991
+    WARNING: tile_grid=1 is at the edge of its grid [1, 2, 4, 8, 16]
+[pass 1] denoise : 27 settings,   171 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=1', 'denoise': 'bilateral pre sc=0.02', 'epsilon': 0.0, 'chroma_strength': 0.0}  PSNR 19.320  SSIM 0.7991
+[pass 1] chroma  :  7 settings,    20 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=1', 'denoise': 'bilateral pre sc=0.02', 'epsilon': 0.0, 'chroma_strength': 0.5}  PSNR 19.932  SSIM 0.8000
+[pass 2] curve   : 46 settings,   149 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=1', 'denoise': 'bilateral pre sc=0.02', 'epsilon': 0.0, 'chroma_strength': 0.5}  PSNR 19.932  SSIM 0.8000
+[pass 2] epsilon : 56 settings,   169 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=1', 'denoise': 'bilateral pre sc=0.02', 'epsilon': 0.0, 'chroma_strength': 0.5}  PSNR 19.932  SSIM 0.8000
+    WARNING: epsilon=0.0 is at the edge of its grid [0.0, 0.001, 0.002, 0.004, 0.008, 0.016, 0.032]
+    WARNING: target_mean (joint)=0.45 is at the edge of its grid [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8]
+[pass 2] clahe   : 31 settings,   100 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=1', 'denoise': 'bilateral pre sc=0.02', 'epsilon': 0.0, 'chroma_strength': 0.5}  PSNR 19.932  SSIM 0.8000
+    WARNING: tile_grid=1 is at the edge of its grid [1, 2, 4, 8, 16]
+[pass 2] denoise : 27 settings,   172 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=1', 'denoise': 'bilateral pre sc=0.02', 'epsilon': 0.0, 'chroma_strength': 0.5}  PSNR 19.932  SSIM 0.8000
+[pass 2] chroma  :  7 settings,     0 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=1', 'denoise': 'bilateral pre sc=0.02', 'epsilon': 0.0, 'chroma_strength': 0.5}  PSNR 19.932  SSIM 0.8000
+Pass 2 changed nothing -> converged.
+
+Best v1 setting: {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=1', 'denoise': 'bilateral pre sc=0.02', 'epsilon': 0.0, 'chroma_strength': 0.5}
+val PSNR 19.932  SSIM 0.8000
+309 distinct settings evaluated in 1213 s
+Sweep table: results/sweeps/v1_fixed_sweep_val.csv
+Config updated: configs/v1_fixed.yaml

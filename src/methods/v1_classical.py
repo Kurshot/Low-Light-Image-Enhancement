@@ -9,9 +9,15 @@ Pipeline (every step can be switched on/off from the config):
        mode "auto":  per-image gamma chosen so that the mean brightness maps to target_mean:
                      mean ** gamma = target_mean  =>  gamma = log(target_mean) / log(mean)
                      (darker image -> smaller gamma), clamped to [gamma_min, gamma_max]
+       optional epsilon > 0 ("black-blotch fix", see apply_curve)
   3. Local contrast: CLAHE on Y
-  4. Back to RGB using the untouched colour channels (Lab: a, b; HSV: H, S)
+  4. optional chroma gain (Lab only, "colour fix", see apply_chroma_gain)
+  5. Back to RGB using the colour channels (Lab: a, b; HSV: H, S)
   [denoise, if position == "post"]
+
+The two fixes were added after Phase 3 (see PROGRESS.md). Their defaults
+(curve.epsilon = 0, chroma.strength = 0) reproduce the original v1 exactly, so
+configs without these keys behave as before.
 
 Denoising is applied to the full RGB image (not only Y) because the sensor noise
 in LOL is also visible as colour speckles.
@@ -74,8 +80,41 @@ def choose_gamma(y, curve_cfg):
     raise ValueError(f"Unknown curve mode '{curve_cfg['mode']}' (use 'fixed' or 'auto')")
 
 
-def apply_curve(y, gamma):
-    return np.power(np.clip(y, 0.0, 1.0), gamma).astype(np.float32)
+def apply_curve(y, gamma, epsilon=0.0):
+    """Brightening curve on a [0, 1] channel.
+
+    epsilon == 0: plain gamma, y ** gamma. Its slope at 0 is infinite for gamma < 1:
+        a pixel at exactly 0 stays 0 while a neighbour at 1/255 jumps to ~0.17
+        (gamma ~ 0.2), which shows up as black blotches in dark regions.
+    epsilon > 0:  offset gamma, normalised so that 0 -> 0 and 1 -> 1:
+        y' = ((y + eps) ** gamma - eps ** gamma) / ((1 + eps) ** gamma - eps ** gamma)
+        The slope at 0 becomes finite, so tiny differences near black stay small.
+    """
+    y = np.clip(y, 0.0, 1.0)
+    if epsilon <= 0:
+        return np.power(y, gamma).astype(np.float32)  # exactly the original behaviour
+    e0 = epsilon ** gamma
+    out = (np.power(y + epsilon, gamma) - e0) / ((1.0 + epsilon) ** gamma - e0)
+    return out.astype(np.float32)
+
+
+def apply_chroma_gain(conv, y_before, y_after, strength):
+    """Scale the Lab colour channels a, b by one per-image factor.
+
+    Lab a/b are absolute chroma values: brightening only L leaves them tiny, so
+    the result looks grey. We scale them by how much the brightness went up:
+        k = (mean(L after) / mean(L before)) ** strength
+    strength = 0 -> k = 1 (no change), strength = 1 -> chroma grows in proportion
+    to brightness. One factor per image (not per pixel) on purpose: a per-pixel
+    ratio explodes in near-black pixels and would amplify colour noise.
+    """
+    if strength == 0:
+        return conv
+    ratio = float(y_after.mean()) / max(float(y_before.mean()), 1e-4)
+    k = ratio ** float(strength)
+    conv = conv.copy()
+    conv[:, :, 1:] *= k
+    return conv
 
 
 def apply_clahe(y, clip_limit, tile_grid):
@@ -117,10 +156,15 @@ def enhance(image, cfg):
         img = apply_denoise(img, dn)
 
     conv, y = to_brightness_space(img, cfg["color_space"])
+    y_before = y
     if cfg["curve"]["enabled"]:
-        y = apply_curve(y, choose_gamma(y, cfg["curve"]))
+        y = apply_curve(y, choose_gamma(y, cfg["curve"]), cfg["curve"].get("epsilon", 0.0))
     if cfg["clahe"]["enabled"]:
         y = apply_clahe(y, cfg["clahe"]["clip_limit"], cfg["clahe"]["tile_grid"])
+    # Colour fix: Lab only (HSV keeps saturation relative to V by construction)
+    strength = cfg.get("chroma", {}).get("strength", 0.0)
+    if cfg["color_space"] == "lab" and strength != 0:
+        conv = apply_chroma_gain(conv, y_before, y, strength)
     img = from_brightness_space(conv, y, cfg["color_space"])
 
     if dn["enabled"] and dn["position"] == "post":

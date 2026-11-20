@@ -5,6 +5,9 @@ steps are tuned one after another ("coordinate search"):
   stage 'curve'   : colour space x (fixed gamma values + auto target means)
   stage 'clahe'   : off, or clip_limit x tile_grid
   stage 'denoise' : off, or {nlm, bilateral} x {pre, post} x strength
+  stage 'epsilon' : curve offset epsilon (black-blotch fix; 0 = original curve)
+  stage 'chroma'  : chroma gain strength (colour fix, Lab only; 0 = off)
+Which stages run, and in which order, is set by `stages` in the grid file.
 While one stage is tuned, the other steps stay at their current best setting.
 Then a new pass starts (e.g. the best gamma may move once CLAHE is switched on).
 The search stops when a full pass changes nothing, or after max_passes.
@@ -12,12 +15,13 @@ Limitation: coordinate search does not guarantee the global optimum.
 
 Selection: highest mean val PSNR. The test split is never loaded.
 
-Inputs:  configs/v1.yaml (starting point), configs/v1_sweep.yaml (grid)
-Outputs: results/sweeps/v1_sweep_val.csv (every setting evaluated)
-         configs/v1.yaml (overwritten with the best setting)
+Inputs:  --config (starting point; section --section), --grid (search grid)
+Outputs: --out CSV (every setting evaluated); --config overwritten with the best setting
 
 Usage:
-  python scripts/sweep_v1.py
+  python scripts/sweep_v1.py                      # original v1 (configs/v1.yaml)
+  python scripts/sweep_v1.py --section v1_fixed --config configs/v1_fixed.yaml \
+      --grid configs/v1_fixed_sweep.yaml --out results/sweeps/v1_fixed_sweep_val.csv
 """
 import argparse
 import copy
@@ -37,9 +41,9 @@ from src.io_utils import load_pairs  # noqa: E402
 from src.methods import v1_classical  # noqa: E402
 
 CONFIG_HEADER = """\
-# v1 classical pipeline settings, written by scripts/sweep_v1.py
+# v1 classical pipeline settings ({section}), written by scripts/sweep_v1.py
 # (coordinate search on the val split, selected by mean PSNR;
-#  every evaluated setting is listed in results/sweeps/v1_sweep_val.csv).
+#  every evaluated setting is listed in the sweep CSV).
 """
 
 
@@ -89,7 +93,43 @@ def denoise_candidates(cur, grid):
     return out
 
 
-STAGES = [("curve", curve_candidates), ("clahe", clahe_candidates), ("denoise", denoise_candidates)]
+def epsilon_candidates(cur, grid):
+    """epsilon values; if `joint_target_means` is given, epsilon x auto target_mean jointly.
+
+    A larger epsilon makes the curve less steep near black, so the whole image gets
+    darker. Searched alone (target_mean fixed), epsilon is penalised for that global
+    darkening rather than judged on the blotches; searching it jointly with
+    target_mean lets the brightness loss be compensated.
+    """
+    targets = grid.get("joint_target_means") or [None]
+    out = []
+    for e in grid["epsilons"]:
+        for t in targets:
+            c = copy.deepcopy(cur)
+            c["curve"]["epsilon"] = float(e)
+            if t is not None:
+                c["curve"].update(enabled=True, mode="auto", target_mean=float(t))
+            out.append(c)
+    return out
+
+
+def chroma_candidates(cur, grid):
+    out = []
+    for st in grid["strengths"]:
+        c = copy.deepcopy(cur)
+        c.setdefault("chroma", {})["strength"] = float(st)
+        out.append(c)
+    return out
+
+
+STAGE_FUNCS = {
+    "curve": curve_candidates,
+    "clahe": clahe_candidates,
+    "denoise": denoise_candidates,
+    "epsilon": epsilon_candidates,
+    "chroma": chroma_candidates,
+}
+DEFAULT_STAGES = ["curve", "clahe", "denoise"]
 
 
 # ---------------------------------------------------------------- helpers
@@ -108,6 +148,8 @@ def describe(cfg):
         d["denoise"] = f"nlm {dn['position']} h={dn['h']}"
     else:
         d["denoise"] = f"bilateral {dn['position']} sc={dn['sigma_color']}"
+    d["epsilon"] = cv.get("epsilon", 0.0)
+    d["chroma_strength"] = cfg.get("chroma", {}).get("strength", 0.0)
     return d
 
 
@@ -131,11 +173,18 @@ def edge_warnings(stage, best, grid):
             check("h", dn["h"], grid["denoise"]["nlm"][f"{dn['position']}_h"])
         else:
             check("sigma_color", dn["sigma_color"], grid["denoise"]["bilateral"][f"{dn['position']}_sigma_color"])
+    if stage == "epsilon":
+        check("epsilon", best["curve"].get("epsilon", 0.0), grid["epsilon"]["epsilons"])
+        if grid["epsilon"].get("joint_target_means"):
+            check("target_mean (joint)", best["curve"]["target_mean"], grid["epsilon"]["joint_target_means"])
+    if stage == "chroma":
+        check("chroma strength", best.get("chroma", {}).get("strength", 0.0), grid["chroma"]["strengths"])
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--config", default="configs/v1.yaml")
+    p.add_argument("--section", default="v1", help="Config section (= method name)")
     p.add_argument("--grid", default="configs/v1_sweep.yaml")
     p.add_argument("--data-root", default="data/LOL")
     p.add_argument("--splits", default="data/splits.json")
@@ -143,7 +192,7 @@ def main():
     args = p.parse_args()
 
     with open(args.config) as f:
-        cur = yaml.safe_load(f)["v1"]
+        cur = yaml.safe_load(f)[args.section]
     with open(args.grid) as f:
         grid = yaml.safe_load(f)
     metric = grid["selection_metric"]
@@ -172,8 +221,8 @@ def main():
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     pd.DataFrame(rows).to_csv(args.out, index=False, float_format="%.4f")
     with open(args.config, "w") as f:
-        f.write(CONFIG_HEADER)
-        yaml.safe_dump({"v1": cur}, f, sort_keys=False)
+        f.write(CONFIG_HEADER.format(section=args.section))
+        yaml.safe_dump({args.section: cur}, f, sort_keys=False)
 
     print(f"\nBest v1 setting: {describe(cur)}")
     print(f"val PSNR {final['psnr_mean']:.3f}  SSIM {final['ssim_mean']:.4f}")
@@ -185,8 +234,8 @@ def run_search(cur, grid, metric, score, rows):
     """Coordinate search; returns the best config. Appends one row per evaluation to rows."""
     for pass_idx in range(1, grid["max_passes"] + 1):
         before = json.dumps(cur, sort_keys=True)
-        for stage, gen in STAGES:
-            cands = gen(cur, grid[stage])
+        for stage in grid.get("stages", DEFAULT_STAGES):
+            cands = STAGE_FUNCS[stage](cur, grid[stage])
             t0 = time.time()
             scored = []
             for c in cands:

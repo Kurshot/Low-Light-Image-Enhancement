@@ -16,6 +16,7 @@ from . import baselines, v1_classical
 SECTION = "section"
 _REGISTRY = {
     "v1": (v1_classical.enhance, SECTION),
+    "v1_fixed": (v1_classical.enhance, SECTION),
     "identity": (baselines.identity, []),
     "gamma_fixed": (baselines.gamma, ["gamma"]),
     "gamma_tuned": (baselines.gamma, ["gamma"]),
@@ -25,6 +26,7 @@ _REGISTRY = {
 # Default config file for each method
 DEFAULT_CONFIGS = {
     "v1": "configs/v1.yaml",
+    "v1_fixed": "configs/v1_fixed.yaml",
     "identity": "configs/baselines.yaml",
     "gamma_fixed": "configs/baselines.yaml",
     "gamma_tuned": "configs/baselines.yaml",

@@ -124,3 +124,36 @@ Updated val table: identity 7.47 / 0.169, gamma_fixed 12.85 / 0.563, gamma_tuned
 1. *Black blotches in dark regions.* Pixels that are exactly 0 in the dark input stay 0, while their neighbours with the smallest non-zero value are lifted to ~0.16–0.19 (γ ≈ 0.2 has an infinite slope at 0). Verified: 100 % of the near-black output pixels are pixels with L = 0 before the curve (19.5 % of 103.png, 5.9 % of 28.png; on average 2.2 % of val input pixels are exactly black, max 19 %).
 2. *Strong desaturation.* Only L is brightened while Lab a/b are absolute chroma values, so colours fade: mean Lab chroma of v1 output 0.6–0.7 vs. 5.6–7.3 in the targets (two inspected images).
 Waiting for the user's decision on whether to address these before Phase 4.
+
+## 2026-11-20 — Phase 3 follow-up: v1_fixed (black-blotch fix + colour fix)
+
+**Freezing the original first**: git tag `v1-original` (commit 8e2947d); `configs/v1_original.yaml`; outputs, tables, sweeps and configs copied to `results/archive/v1_original/` (read-only; PNGs on disk only, not in git).
+
+**Implementation** (`src/methods/v1_classical.py`, one approach per fix):
+- Blotch fix, `curve.epsilon`: offset gamma `((y+ε)^γ − ε^γ) / ((1+ε)^γ − ε^γ)` (finite slope at 0).
+- Colour fix, `chroma.strength` s: Lab a/b multiplied by one per-image factor `(mean L_after / mean L_before)^s` (Lab only).
+- Defaults ε = 0, s = 0 reproduce the original exactly — verified: val 19.320 dB / 0.7991, and all 50 output images are pixel-identical to the archived ones.
+- New method `v1_fixed` with `configs/v1_fixed.yaml`; grid `configs/v1_fixed_sweep.yaml` (round-2 v1 grid + stages `epsilon`, `chroma`); `sweep_v1.py` got `--section` and configurable stages.
+
+**Sweeps (val, selection by mean PSNR)**
+- Try 1 (`results/sweeps/v1_fixed_sweep_val_try1.csv`): ε searched alone → ε = 0 always; even ε = 0.001 cost −0.9 dB. Diagnosis: ε makes the curve flatter near black, so the *whole image* gets darker (mean output brightness 0.43 → 0.38 at ε = 0.001; targets 0.46) while target_mean stayed fixed — a coordinate-search interaction, not a fair test.
+- Final (`results/sweeps/v1_fixed_sweep_val.csv`, 309 settings, 20 min): ε searched **jointly** with target_mean ∈ [0.45, 0.80]. Still ε = 0 best (19.93); best ε > 0 is ε = 0.001 with target 0.60 (19.18 dB). Converged after 2 passes.
+- Selected v1_fixed = original v1 settings + **chroma strength 0.5** (ε = 0). Chroma strength curve: 0 → 19.32, 0.25 → 19.64, 0.5 → 19.93, 0.75 → 19.12, 1.0 → 16.62 dB.
+
+**Ablation (`results/v1_fixed_ablation_val.csv`)** — the blotch-fix rows use the best ε > 0 setting read from the sweep (ε = 0.001, target_mean 0.60):
+
+| variant | PSNR | SSIM |
+|---|---|---|
+| v1_original (own tuned settings) | 19.32 | 0.799 |
+| no fixes (= v1_original here) | 19.32 | 0.799 |
+| only blotch fix | 18.65 | 0.781 |
+| only colour fix (= v1_fixed) | **19.93** | **0.800** |
+| both fixes | 19.19 | 0.783 |
+
+Step ablation of v1_fixed: no_curve −10.89 dB, no_clahe −2.69, no_denoise −0.50 dB / −0.173 SSIM, curve_only −2.85, HSV −1.67.
+
+**Figure** `results/figures/v1_original_vs_fixed.png` (val 522, 514 = most black input pixels; 713, 206 = random, seed 42; extra column = blotch fix ε = 0.001):
+- Colour fix: clearly visible improvement (colour checker and toys regain colour), still less saturated than the targets.
+- Blotch fix: in the target the blotchy regions are genuinely black objects (black bag). The artefact is the *neighbours* of zero pixels being lifted too much, not the zeros staying dark. With ε these regions become uniformly dark like the target: on the two blotch-heavy images SSIM rises (522: 0.535 → 0.627, 514: 0.679 → 0.728) and PSNR too. But ε changes the whole tone curve, so typical images get darker (206: 17.89 → 16.45 dB) and the mean val PSNR drops.
+
+**Conclusion**: the colour fix works (+0.61 dB, SSIM unchanged, visibly better). The blotch fix, as designed, **does not pay off on average**: it helps the few images with many black pixels and hurts the majority, because it is a global curve change rather than a local one. Not tuned further (by agreement). v1_fixed val: 19.93 dB / 0.800.
