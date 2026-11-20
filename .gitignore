@@ -1,17 +1,16 @@
-# Sanal ortam
+# Virtual environment
 venv/
 .venv/
 
-# Veri seti ve model ağırlıkları (büyük dosyalar)
+# Dataset and model weights (large files)
 data/LOL/
 checkpoints/
 
-# Sonuç görselleri ve büyük çıktılar (tablolar/CSV'ler takip edilir)
+# Result images are not tracked (CSV tables and logs are)
 results/**/*.png
 results/**/*.jpg
-results/*/
 
-# Python önbellekleri
+# Python caches
 __pycache__/
 *.pyc
 .ipynb_checkpoints/

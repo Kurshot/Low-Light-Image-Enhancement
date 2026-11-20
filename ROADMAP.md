@@ -14,7 +14,7 @@ Bilgisayarlı görü dersi term projesi. Bu dosya hem proje planı hem de Claude
 
 ## Çalışma kuralları (Claude Code için)
 
-1. **Kullanıcı bu konuya yabancı.** Her adımda ne yaptığını ve nedenini 2-4 cümleyle açıkla. Kod yorumlarını Türkçe ve açıklayıcı yaz.
+1. **Kullanıcı bu konuya yabancı.** Her adımda ne yaptığını ve nedenini 2-4 cümleyle açıkla. **Dil:** Sohbetteki açıklamalar Türkçe; projenin içindeki her şey İngilizce (kod yorumları, değişken/fonksiyon adları, grafik başlık/etiketleri, dosya adları, CSV sütun başlıkları, log mesajları, README.md, PROGRESS.md ve commit mesajları). Kod yorumları açıklayıcı olsun. (PROGRESS.md'nin bu kuraldan önce yazılmış Türkçe girdileri olduğu gibi kalır.)
 2. **Fazları sırayla ilerle.** Bir faz bitince dur: ne yapıldığını özetle, "bitti sayılır" kriterlerinin karşılandığını göster, kullanıcıdan onay bekle. Onay almadan sonraki faza geçme.
 3. **İlerlemeyi takip et.** Her faz sonunda bu dosyadaki kutuları işaretle (`[ ]` → `[x]`) ve `PROGRESS.md` dosyasına tarihli kısa bir not ekle (ne yapıldı, ne çıktı, açık sorun var mı).
 4. **Test setine (eval15) sadece son değerlendirmede bak.** Parametre seçimi ve ayarlar doğrulama kümesinde (val) yapılır.

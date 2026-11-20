@@ -1,15 +1,15 @@
-"""Eğitim setinden (our485) sabit seed ile doğrulama (val) kümesi ayırır.
+"""Split a validation (val) set off the training set (our485) with a fixed seed.
 
-Neden: Parametre seçimi ve model ayarı val kümesinde yapılır. Test seti (eval15)
-sadece en sonda bir kez kullanılır. Böylece test sonucu "test setine göre
-ayarlanmış" olmaz ve dürüst kalır.
+Why: all parameter selection and model tuning happens on val. The test set
+(eval15) is used only once, at the very end, so the test result is not
+"tuned to the test set" and stays an honest estimate.
 
-Çıktı (data/splits.json):
-  {"seed": 42, "train": [...435 dosya adı...], "val": [...50 dosya adı...],
-   "test": [...15 dosya adı...]}
-Dosya adları low/ ve high/ klasörlerinde aynıdır.
+Output (data/splits.json):
+  {"seed": 42, "train": [...435 file names...], "val": [...50 file names...],
+   "test": [...15 file names...]}
+File names are identical in the low/ and high/ folders.
 
-Kullanım:
+Usage:
   python scripts/make_splits.py --data-root data/LOL --n-val 50 --seed 42
 """
 import argparse
@@ -28,15 +28,15 @@ def main():
     p.add_argument("--n-val", type=int, default=50)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--out", default="data/splits.json")
-    p.add_argument("--force", action="store_true", help="Var olan splits.json üzerine yaz")
+    p.add_argument("--force", action="store_true", help="Overwrite an existing splits.json")
     args = p.parse_args()
 
-    # Bölme bir kez yapılır ve sabit kalır; yanlışlıkla değiştirilmesin diye korunur
+    # The split is made once and must stay fixed; protect it from accidental changes
     if os.path.exists(args.out) and not args.force:
-        raise SystemExit(f"{args.out} zaten var. Üzerine yazmak için --force kullan.")
+        raise SystemExit(f"{args.out} already exists. Use --force to overwrite it.")
 
     files = list_pngs(os.path.join(args.data_root, "our485", "low"))
-    # Sıralı listeyi sabit seed ile karıştırıyoruz: aynı seed her zaman aynı bölmeyi verir
+    # Shuffle the sorted list with a fixed seed: the same seed always gives the same split
     rng = random.Random(args.seed)
     shuffled = files[:]
     rng.shuffle(shuffled)
@@ -44,12 +44,12 @@ def main():
     train = sorted(shuffled[args.n_val :])
     test = list_pngs(os.path.join(args.data_root, "eval15", "low"))
 
-    assert not set(train) & set(val), "train ve val kesişmemeli"
+    assert not set(train) & set(val), "train and val must not overlap"
     splits = {"seed": args.seed, "train": train, "val": val, "test": test}
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     with open(args.out, "w") as f:
         json.dump(splits, f, indent=2)
-    print(f"Kaydedildi: {args.out}  train={len(train)}  val={len(val)}  test={len(test)}")
+    print(f"Saved: {args.out}  train={len(train)}  val={len(val)}  test={len(test)}")
 
 
 if __name__ == "__main__":
