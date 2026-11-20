@@ -74,10 +74,10 @@ lowlight/
 **Açıklama:** LOL, aynı sahnenin karanlık (`low`) ve aydınlık (`high`) halinden oluşan 485 eğitim + 15 test çifti içerir. Görüntüler 600×400.
 
 **Yapılacaklar**
-- [ ] Veriyi `data/LOL/` altına yerleştir (indirmeyi kullanıcı yapar ya da Claude Code erişebiliyorsa birlikte)
-- [ ] `scripts/check_data.py`: birkaç low/high çiftini yan yana çizip `results/data_check.png` olarak kaydet
-- [ ] Dosya sayılarını ve boyutları doğrula (485 + 15 çift, 600×400)
-- [ ] Eğitim setinden sabit seed ile **50 çiftlik doğrulama (val) kümesi** ayır ve dosya listesini `data/splits.json` olarak kaydet
+- [x] Veriyi `data/LOL/` altına yerleştir (indirmeyi kullanıcı yapar ya da Claude Code erişebiliyorsa birlikte)
+- [x] `scripts/check_data.py`: birkaç low/high çiftini yan yana çizip `results/data_check.png` olarak kaydet
+- [x] Dosya sayılarını ve boyutları doğrula (485 + 15 çift, 600×400)
+- [x] Eğitim setinden sabit seed ile **50 çiftlik doğrulama (val) kümesi** ayır ve dosya listesini `data/splits.json` olarak kaydet
 
 **Bitti sayılır:** `data_check.png` doğru çiftleri gösteriyor, `splits.json` var (435 train / 50 val), test seti dokunulmamış.
 
