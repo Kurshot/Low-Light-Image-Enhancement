@@ -3,3 +3,4 @@ identity,{},50,7.4731,1.9851,0.1686,0.0933,0.3677
 gamma_fixed,"{""gamma"": 0.45454545454545453}",50,12.8450,4.1477,0.5631,0.1722,7.2490
 gamma_tuned,"{""gamma"": 0.25}",50,16.9393,2.8839,0.6129,0.1390,6.8616
 clahe,"{""clip_limit"": 24.0, ""tile_grid"": 1}",50,15.9785,2.8210,0.4820,0.1292,6.0476
+v1,"{""cfg"": {""color_space"": ""lab"", ""curve"": {""enabled"": true, ""mode"": ""auto"", ""gamma"": 0.25, ""target_mean"": 0.45, ""gamma_min"": 0.05, ""gamma_max"": 1.0}, ""clahe"": {""enabled"": true, ""clip_limit"": 1.5, ""tile_grid"": 1}, ""denoise"": {""enabled"": true, ""method"": ""bilateral"", ""position"": ""pre"", ""h"": 8.0, ""template_window"": 7, ""search_window"": 21, ""diameter"": 9, ""sigma_color"": 0.02, ""sigma_space"": 5.0}}}",50,19.3203,3.4336,0.7991,0.0808,26.0508

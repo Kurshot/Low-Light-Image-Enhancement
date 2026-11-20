@@ -78,3 +78,49 @@ The first CLAHE grid had its best value at the edge (clip 4, tile 4), so it was 
 Interpretation: on these very dark images, selecting by PSNR pushes CLAHE towards a *global* clipped histogram equalization (tile 1 = one tile for the whole image), because PSNR mostly rewards raising overall brightness. SSIM moves the other way (highest ~0.52 at clip 8, tile 2), i.e. stronger equalization also amplifies noise/structure errors. The selection rule (val PSNR) was kept as agreed.
 
 Updated val table: identity 7.47 / 0.169, gamma_fixed 12.85 / 0.563, gamma_tuned 16.94 / 0.613, clahe 15.98 / 0.482 (PSNR dB / SSIM).
+
+## 2026-11-20 — Phase 3: v1 classical pipeline
+
+**What was done**
+- `src/methods/v1_classical.py`: [denoise pre] → RGB→Lab/HSV → curve on the brightness channel (fixed γ, or auto γ = log(target_mean)/log(mean brightness), clamped to [0.05, 1]) → CLAHE on the brightness channel → back to RGB → [denoise post]. Denoising (NLM or bilateral) acts on the full RGB image. Every step has an `enabled` switch; all parameters live in `configs/v1.yaml`. Registered as method `v1`.
+- Smoke tests: with all steps off the colour round trip is (near) lossless (Lab ≤ 1/255, HSV exact).
+- `scripts/sweep_v1.py`: coordinate search on val (stages curve → CLAHE → denoise, repeated until a pass changes nothing), grid in `configs/v1_sweep.yaml`, selection by mean val PSNR. Parallel scoring over 4 processes (`ParallelEvaluator`, verified identical to serial scoring; uses `spawn` because `fork` deadlocked after OpenCV had started its thread pool).
+  - Round 1 (`results/sweeps/v1_sweep_val_round1.csv`, 183 settings, 13 min): 18.82 dB / 0.803, best values at grid edges (CLAHE tile 2, bilateral pre σ_color 0.04), not converged after 2 passes.
+  - Round 2 (`results/sweeps/v1_sweep_val_round2.csv`, grid extended: tile 1, σ_color up to 0.16; 190 settings, 14 min): **converged**.
+- `scripts/ablation_v1.py` → `results/v1_ablation_val.csv`.
+
+**Selected setting (`configs/v1.yaml`)**: Lab, auto γ with target_mean 0.45, CLAHE clip 1.5 / tile 1, bilateral denoising *before* brightening (σ_color 0.02, σ_space 5, d 9).
+
+**Results (val, 50 images)**
+
+| method | PSNR (dB) | SSIM | ms/image |
+|---|---|---|---|
+| identity | 7.47 ± 1.99 | 0.169 ± 0.093 | 0.4 |
+| gamma_fixed | 12.85 ± 4.15 | 0.563 ± 0.172 | 7.2 |
+| gamma_tuned | 16.94 ± 2.88 | 0.613 ± 0.139 | 6.9 |
+| clahe | 15.98 ± 2.82 | 0.482 ± 0.129 | 6.0 |
+| **v1** | **19.32 ± 3.43** | **0.799 ± 0.081** | 26.1 |
+
+**Ablation (val; change vs. full v1)**
+
+| variant | PSNR | SSIM | ΔPSNR | ΔSSIM |
+|---|---|---|---|---|
+| full | 19.32 | 0.799 | – | – |
+| no_curve | 9.06 | 0.365 | −10.26 | −0.434 |
+| no_clahe | 16.97 | 0.766 | −2.35 | −0.034 |
+| no_denoise | 18.92 | 0.652 | −0.40 | −0.148 |
+| curve_only | 16.86 | 0.704 | −2.46 | −0.095 |
+| other_color_space (HSV) | 18.26 | 0.740 | −1.06 | −0.059 |
+
+**Findings**
+- The curve does the heavy lifting (−10 dB without it). Auto γ beat fixed γ in both colour spaces.
+- CLAHE mainly adds PSNR (+2.3 dB), denoising mainly adds SSIM (+0.15).
+- Denoise before vs. after brightening (best of each, round 1 pass 2): bilateral pre 18.82 > bilateral post 18.70; NLM pre 18.63 > NLM post 18.52 → **before** is better for both filters (noise is removed while it is still small). Caveat: the best NLM-pre h (6) and bilateral-post σ_color (0.3) were at the edges of their grids.
+- Lab clearly beats HSV, especially in SSIM: brightening V keeps the saturation and thereby scales up colour noise.
+- As with the CLAHE baseline, PSNR-based selection chose tile 1, i.e. a *global* contrast-limited histogram equalization rather than local contrast.
+- Limitation: coordinate search, not a full grid → no guarantee of the global optimum.
+
+**Open issues (found by visual inspection, not visible in the metrics)**
+1. *Black blotches in dark regions.* Pixels that are exactly 0 in the dark input stay 0, while their neighbours with the smallest non-zero value are lifted to ~0.16–0.19 (γ ≈ 0.2 has an infinite slope at 0). Verified: 100 % of the near-black output pixels are pixels with L = 0 before the curve (19.5 % of 103.png, 5.9 % of 28.png; on average 2.2 % of val input pixels are exactly black, max 19 %).
+2. *Strong desaturation.* Only L is brightened while Lab a/b are absolute chroma values, so colours fade: mean Lab chroma of v1 output 0.6–0.7 vs. 5.6–7.3 in the targets (two inspected images).
+Waiting for the user's decision on whether to address these before Phase 4.

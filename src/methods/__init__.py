@@ -8,10 +8,14 @@ from functools import partial
 
 import yaml
 
-from . import baselines
+from . import baselines, v1_classical
 
 # name -> (function, list of required config keys)
+#   A list means: pass those keys of the config section as keyword arguments.
+#   SECTION means: pass the whole (nested) config section as the argument `cfg`.
+SECTION = "section"
 _REGISTRY = {
+    "v1": (v1_classical.enhance, SECTION),
     "identity": (baselines.identity, []),
     "gamma_fixed": (baselines.gamma, ["gamma"]),
     "gamma_tuned": (baselines.gamma, ["gamma"]),
@@ -20,6 +24,7 @@ _REGISTRY = {
 
 # Default config file for each method
 DEFAULT_CONFIGS = {
+    "v1": "configs/v1.yaml",
     "identity": "configs/baselines.yaml",
     "gamma_fixed": "configs/baselines.yaml",
     "gamma_tuned": "configs/baselines.yaml",
@@ -42,6 +47,10 @@ def load_method_params(name, config_path=None):
     with open(config_path) as f:
         cfg = yaml.safe_load(f) or {}
     params = cfg.get(name) or {}
+    if required == SECTION:
+        if not params:
+            raise ValueError(f"No '{name}' section found in {config_path}")
+        return {"cfg": params}
     missing = [k for k in required if params.get(k) is None]
     if missing:
         raise ValueError(

@@ -1,0 +1,17 @@
+Loaded 50 val pairs; selecting by psnr_mean
+[pass 1] curve   : 46 settings,   134 s -> {'color_space': 'lab', 'curve': 'auto t=0.5', 'clahe': 'off', 'denoise': 'off'}  PSNR 17.234  SSIM 0.7043
+[pass 1] clahe   : 25 settings,    69 s -> {'color_space': 'lab', 'curve': 'auto t=0.5', 'clahe': 'clip=1.0 tile=2', 'denoise': 'off'}  PSNR 18.426  SSIM 0.6733
+    WARNING: tile_grid=2 is at the edge of its grid [2, 4, 8, 16]
+[pass 1] denoise : 23 settings,   167 s -> {'color_space': 'lab', 'curve': 'auto t=0.5', 'clahe': 'clip=1.0 tile=2', 'denoise': 'bilateral pre sc=0.02'}  PSNR 18.736  SSIM 0.7981
+[pass 2] curve   : 46 settings,   159 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.0 tile=2', 'denoise': 'bilateral pre sc=0.02'}  PSNR 18.747  SSIM 0.7999
+[pass 2] clahe   : 25 settings,    84 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=2', 'denoise': 'bilateral pre sc=0.02'}  PSNR 18.815  SSIM 0.7955
+    WARNING: tile_grid=2 is at the edge of its grid [2, 4, 8, 16]
+[pass 2] denoise : 23 settings,   167 s -> {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=2', 'denoise': 'bilateral pre sc=0.04'}  PSNR 18.818  SSIM 0.8029
+    WARNING: sigma_color=0.04 is at the edge of its grid [0.005, 0.01, 0.02, 0.04]
+Reached max_passes=2 (last pass still changed the setting).
+
+Best v1 setting: {'color_space': 'lab', 'curve': 'auto t=0.45', 'clahe': 'clip=1.5 tile=2', 'denoise': 'bilateral pre sc=0.04'}
+val PSNR 18.818  SSIM 0.8029
+183 distinct settings evaluated in 788 s
+Sweep table: results/sweeps/v1_sweep_val.csv
+Config updated: configs/v1.yaml

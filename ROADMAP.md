@@ -112,10 +112,10 @@ $$y = x^{\gamma}, \quad 0 < \gamma < 1, \; x \in [0,1]$$
 5. Parlaklık kanalını renk kanallarıyla birleştir, RGB'ye dön
 
 **Yapılacaklar**
-- [ ] `src/methods/v1_classical.py`: yukarıdaki adımlar, her adım açılıp kapanabilen parametre ile
-- [ ] Parametre taraması **sadece val kümesinde** (γ, CLAHE ayarı, denoise gücü). Sonuçları tablo olarak sakla
-- [ ] **Ablation:** her adımı tek tek kapatıp PSNR/SSIM'e etkisini ölç. Hangi adım ne kadar fark yarattı?
-- [ ] En iyi ayarı `configs/v1.yaml` olarak kaydet
+- [x] `src/methods/v1_classical.py`: yukarıdaki adımlar, her adım açılıp kapanabilen parametre ile
+- [x] Parametre taraması **sadece val kümesinde** (γ, CLAHE ayarı, denoise gücü). Sonuçları tablo olarak sakla
+- [x] **Ablation:** her adımı tek tek kapatıp PSNR/SSIM'e etkisini ölç. Hangi adım ne kadar fark yarattı?
+- [x] En iyi ayarı `configs/v1.yaml` olarak kaydet
 
 **Bitti sayılır:** v1 tek komutla çalışıyor, ablation tablosu var, en iyi ayar kaydedildi, val sonucu baseline'larla aynı tabloda.
 
