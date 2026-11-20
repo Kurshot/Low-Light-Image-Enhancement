@@ -69,3 +69,12 @@ From now on everything inside the project (code, comments, file names, plots, CS
 - CLAHE barely raises global brightness (it redistributes contrast locally), hence its low PSNR on these very dark images.
 
 **Open issue:** the best CLAHE setting is at the edge of the grid (largest clip limit, smallest tile size; PSNR increases monotonically in that direction), so the true optimum may lie outside the grid. Waiting for the user's decision on whether to extend it.
+
+## 2026-11-20 — Phase 2 follow-up: extended CLAHE sweep
+The first CLAHE grid had its best value at the edge (clip 4, tile 4), so it was extended twice (user decision), merging all runs into `results/sweeps/clahe_sweep_val.csv` (30 settings; `--only clahe --append` options added to the sweep script, which also now warns when the best value is at a grid edge):
+- Extension 1: clip ∈ {4, 6, 8, 12, 16} × tile ∈ {2, 4} → best clip 16, tile 2 (15.19 dB), again at the edge in both.
+- Extension 2: clip ∈ {16, 24, 32, 48, 64} × tile ∈ {1, 2} → **best clip 24, tile 1 (15.98 dB, SSIM 0.482)**. The clip limit is now an interior optimum (16 → 15.58, 32 → 15.96). tile = 1 is still at the edge but cannot go lower.
+
+Interpretation: on these very dark images, selecting by PSNR pushes CLAHE towards a *global* clipped histogram equalization (tile 1 = one tile for the whole image), because PSNR mostly rewards raising overall brightness. SSIM moves the other way (highest ~0.52 at clip 8, tile 2), i.e. stronger equalization also amplifies noise/structure errors. The selection rule (val PSNR) was kept as agreed.
+
+Updated val table: identity 7.47 / 0.169, gamma_fixed 12.85 / 0.563, gamma_tuned 16.94 / 0.613, clahe 15.98 / 0.482 (PSNR dB / SSIM).

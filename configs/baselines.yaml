@@ -8,5 +8,5 @@ gamma_fixed:
 gamma_tuned:
   gamma: 0.25
 clahe:
-  clip_limit: 4.0
-  tile_grid: 4
+  clip_limit: 24.0
+  tile_grid: 1
