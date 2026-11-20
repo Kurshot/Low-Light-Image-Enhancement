@@ -1,0 +1,17 @@
+# Sanal ortam
+venv/
+.venv/
+
+# Veri seti ve model ağırlıkları (büyük dosyalar)
+data/LOL/
+checkpoints/
+
+# Sonuç görselleri ve büyük çıktılar (tablolar/CSV'ler takip edilir)
+results/**/*.png
+results/**/*.jpg
+results/*/
+
+# Python önbellekleri
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
