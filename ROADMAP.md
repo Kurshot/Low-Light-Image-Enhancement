@@ -88,11 +88,11 @@ lowlight/
 **Açıklama:** PSNR ve SSIM, sonucun "doğru" aydınlık görüntüye ne kadar yakın olduğunu ölçer (yüksek = iyi). Parlaklığı yükselten bir yöntem otomatik olarak daha iyi olmaz, bu yüzden "hiçbir şey yapmama" baseline'ı da gerekir.
 
 **Yapılacaklar**
-- [ ] `src/metrics.py`: PSNR ve SSIM (RGB, [0,1] aralığında, aynı fonksiyon her yerde kullanılacak)
-- [ ] `src/methods/baselines.py`: `identity`, `gamma` (sabit γ), `clahe` (Lab `L` kanalında)
-- [ ] Ortak arayüz: her yöntem `enhance(image: np.ndarray) -> np.ndarray` fonksiyonu (giriş/çıkış float32, [0,1], HWC, RGB)
-- [ ] `scripts/evaluate.py --method NAME --split val|test`: sonuç görsellerini `results/NAME/` altına yazar, görüntü başına PSNR/SSIM'i `results/NAME_metrics.csv`'ye, ortalamayı konsola yazar
-- [ ] Baseline'ları **val** üzerinde ölç ve tablo üret
+- [x] `src/metrics.py`: PSNR ve SSIM (RGB, [0,1] aralığında, aynı fonksiyon her yerde kullanılacak)
+- [x] `src/methods/baselines.py`: `identity`, `gamma` (sabit γ), `clahe` (Lab `L` kanalında)
+- [x] Ortak arayüz: her yöntem `enhance(image: np.ndarray) -> np.ndarray` fonksiyonu (giriş/çıkış float32, [0,1], HWC, RGB)
+- [x] `scripts/evaluate.py --method NAME --split val|test`: sonuç görsellerini `results/NAME/` altına yazar, görüntü başına PSNR/SSIM'i `results/NAME_metrics.csv`'ye, ortalamayı konsola yazar
+- [x] Baseline'ları **val** üzerinde ölç ve tablo üret
 
 **Bitti sayılır:** Üç baseline val üzerinde ölçülmüş, tablo `results/` altında, her yöntem tek komutla çalışıyor.
 

@@ -1,0 +1,5 @@
+method,params,n_images,psnr_mean,psnr_std,ssim_mean,ssim_std,time_ms_mean
+identity,{},50,7.4731,1.9851,0.1686,0.0933,0.3677
+gamma_fixed,"{""gamma"": 0.45454545454545453}",50,12.8450,4.1477,0.5631,0.1722,7.2490
+gamma_tuned,"{""gamma"": 0.25}",50,16.9393,2.8839,0.6129,0.1390,6.8616
+clahe,"{""clip_limit"": 4.0, ""tile_grid"": 4}",50,10.2269,2.8414,0.4514,0.1451,5.7837

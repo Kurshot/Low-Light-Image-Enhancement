@@ -38,3 +38,34 @@
 - Test setinin içeriğine bakılmadı; sadece sayısı ve boyutu kontrol edildi
 
 **Açık sorun:** Yok. Not: `gdown` sadece indirme için venv'e kuruldu, `requirements.txt` dosyasına eklenmedi (projenin çalışması için gerekmiyor).
+
+## 2026-11-20 — Language rule change
+From now on everything inside the project (code, comments, file names, plots, CSV headers, logs, README, PROGRESS entries, commit messages) is in English; the Turkish entries above are kept as they were. `check_data.py` and `make_splits.py` were translated (the regenerated split is byte-identical) and `results/data_check.png` was regenerated with English labels. `.gitignore` now ignores only image files under `results/`, so CSV tables in subfolders are tracked.
+
+## 2026-11-20 — Phase 2: Evaluation pipeline and baselines
+
+**What was done**
+- `src/metrics.py`: PSNR (data range 1.0) and SSIM (Wang et al. 2004 settings: 11×11 Gaussian window, σ=1.5, averaged over RGB). Unit-checked: SSIM(a, a) = 1, PSNR(a + 0.1, a) = 20.00 dB.
+- `src/io_utils.py` (loading/saving, split lists), `src/evaluation.py` (the single evaluation loop: output interface checks, per-image PSNR/SSIM/runtime).
+- `src/methods/baselines.py`: `identity`, `gamma` (per RGB channel), `clahe` (Lab L channel, 8-bit OpenCV CLAHE). `src/methods/__init__.py`: registry; parameters come from `configs/baselines.yaml`.
+- `scripts/sweep_baselines.py`: val-only sweeps, selection by mean val PSNR, writes the chosen values to the config.
+  - gamma: 0.15–0.80, step 0.05 → `results/sweeps/gamma_sweep_val.csv`
+  - CLAHE: clip_limit ∈ {1, 2, 3, 4} × tile_grid ∈ {4, 8, 16} → `results/sweeps/clahe_sweep_val.csv`
+  - Runtime: ~3 min on the laptop CPU.
+- `scripts/evaluate.py --method NAME --split val|test`: images → `results/NAME/SPLIT/`, per-image CSV → `results/NAME_SPLIT_metrics.csv`, summary row → `results/summary_SPLIT.csv`. The test split requires `--allow-test` (verified that it refuses without it).
+
+**Results (val, 50 images)**
+
+| method | params | PSNR (dB) | SSIM | ms/image |
+|---|---|---|---|---|
+| identity | – | 7.47 ± 1.99 | 0.169 ± 0.093 | 0.4 |
+| gamma_fixed | γ = 1/2.2 | 12.85 ± 4.15 | 0.563 ± 0.172 | 7.2 |
+| gamma_tuned | γ = 0.25 | **16.94 ± 2.88** | **0.613 ± 0.139** | 6.9 |
+| clahe | clip 4.0, tile 4×4 | 10.23 ± 2.84 | 0.451 ± 0.145 | 5.8 |
+
+**Observations**
+- The gamma optimum (0.25) lies inside the swept range; the PSNR curve peaks at 0.25 and SSIM at 0.30.
+- Visually, gamma_tuned is the closest in brightness to the target but strongly amplifies sensor noise and has a slight colour cast → motivates the denoising step in v1.
+- CLAHE barely raises global brightness (it redistributes contrast locally), hence its low PSNR on these very dark images.
+
+**Open issue:** the best CLAHE setting is at the edge of the grid (largest clip limit, smallest tile size; PSNR increases monotonically in that direction), so the true optimum may lie outside the grid. Waiting for the user's decision on whether to extend it.

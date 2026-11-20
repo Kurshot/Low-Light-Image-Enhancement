@@ -1,0 +1,12 @@
+# Baseline method parameters.
+# gamma_fixed uses the common display gamma 1/2.2 (no tuning).
+# gamma_tuned and clahe are written by scripts/sweep_baselines.py
+# (selected on the val split by mean PSNR; full sweep tables in results/sweeps/).
+identity: {}
+gamma_fixed:
+  gamma: 0.45454545454545453
+gamma_tuned:
+  gamma: 0.25
+clahe:
+  clip_limit: 4.0
+  tile_grid: 4
