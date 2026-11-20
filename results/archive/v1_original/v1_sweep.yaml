@@ -1,0 +1,22 @@
+# Search grid for scripts/sweep_v1.py (coordinate search on the val split).
+# Stages are tuned one after another; the other steps stay at their current best.
+selection_metric: psnr_mean
+max_passes: 3               # stop earlier if a full pass changes nothing
+n_jobs: 4                   # parallel worker processes (laptop: 4 physical cores)
+
+curve:                      # stage 1: colour space x curve variant
+  color_spaces: [lab, hsv]
+  fixed_gammas: [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.70, 0.80]
+  auto_target_means: [0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70]
+
+clahe:                      # stage 2: off, or clip_limit x tile_grid
+  clip_limits: [0.5, 1.0, 1.5, 2.0, 3.0, 4.0]
+  tile_grids: [1, 2, 4, 8, 16]
+
+denoise:                    # stage 3: off, or method x position x strength
+  nlm:
+    pre_h: [1, 2, 3, 4, 6]          # before brightening the noise amplitude is tiny
+    post_h: [3, 5, 7, 10, 13, 16, 20]
+  bilateral:
+    pre_sigma_color: [0.005, 0.01, 0.02, 0.04, 0.06, 0.08, 0.12, 0.16]
+    post_sigma_color: [0.03, 0.06, 0.1, 0.15, 0.2, 0.3]

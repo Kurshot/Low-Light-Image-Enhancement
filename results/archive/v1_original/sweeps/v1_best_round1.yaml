@@ -1,0 +1,26 @@
+# v1 classical pipeline settings, written by scripts/sweep_v1.py
+# (coordinate search on the val split, selected by mean PSNR;
+#  every evaluated setting is listed in results/sweeps/v1_sweep_val.csv).
+v1:
+  color_space: lab
+  curve:
+    enabled: true
+    mode: auto
+    gamma: 0.25
+    target_mean: 0.45
+    gamma_min: 0.05
+    gamma_max: 1.0
+  clahe:
+    enabled: true
+    clip_limit: 1.5
+    tile_grid: 2
+  denoise:
+    enabled: true
+    method: bilateral
+    position: pre
+    h: 8.0
+    template_window: 7
+    search_window: 21
+    diameter: 9
+    sigma_color: 0.04
+    sigma_space: 5.0
