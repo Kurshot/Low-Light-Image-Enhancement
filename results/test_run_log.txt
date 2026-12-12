@@ -1,0 +1,14 @@
+== identity
+PSNR 7.773 ± 2.528 dB | SSIM 0.1952 ± 0.0924 | 0.36 ms/image
+== gamma_fixed
+PSNR 13.284 ± 4.085 dB | SSIM 0.5934 ± 0.1229 | 6.95 ms/image
+== gamma_tuned
+PSNR 16.874 ± 2.739 dB | SSIM 0.6349 ± 0.0991 | 6.39 ms/image
+== clahe
+PSNR 15.473 ± 2.290 dB | SSIM 0.4564 ± 0.0898 | 7.32 ms/image
+== v1_original
+PSNR 18.065 ± 3.153 dB | SSIM 0.7655 ± 0.0983 | 29.81 ms/image
+== v1_fixed
+PSNR 18.691 ± 3.478 dB | SSIM 0.7718 ± 0.0928 | 34.37 ms/image
+== v1_fixed_blotch
+PSNR 18.581 ± 3.391 dB | SSIM 0.7600 ± 0.0868 | 35.78 ms/image

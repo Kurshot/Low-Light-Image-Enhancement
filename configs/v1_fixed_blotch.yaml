@@ -1,0 +1,33 @@
+# MAIN METHOD of the project: v1_fixed_blotch = v1_fixed + black-blotch fix.
+# Settings were fixed on the val split before the test run; they are NOT re-tuned on test.
+#   epsilon 0.001 + target_mean 0.60: best epsilon > 0 setting of the joint
+#     (epsilon, target_mean) search in results/sweeps/v1_fixed_sweep_val.csv
+#   chroma strength 0.5: colour fix, as in v1_fixed
+# Chosen for VISUAL quality (no blotches in dark regions), not for PSNR:
+#   val 19.18 dB / 0.783 SSIM, lower than v1_fixed (19.93 dB / 0.800). See PROGRESS.md.
+v1_fixed_blotch:
+  color_space: lab
+  curve:
+    enabled: true
+    mode: auto
+    gamma: 0.25
+    target_mean: 0.60
+    gamma_min: 0.05
+    gamma_max: 1.0
+    epsilon: 0.001
+  clahe:
+    enabled: true
+    clip_limit: 1.5
+    tile_grid: 1
+  denoise:
+    enabled: true
+    method: bilateral
+    position: pre
+    h: 8.0
+    template_window: 7
+    search_window: 21
+    diameter: 9
+    sigma_color: 0.02
+    sigma_space: 5.0
+  chroma:
+    strength: 0.5

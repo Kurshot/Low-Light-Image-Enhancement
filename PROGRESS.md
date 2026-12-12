@@ -157,3 +157,67 @@ Step ablation of v1_fixed: no_curve −10.89 dB, no_clahe −2.69, no_denoise �
 - Blotch fix: in the target the blotchy regions are genuinely black objects (black bag). The artefact is the *neighbours* of zero pixels being lifted too much, not the zeros staying dark. With ε these regions become uniformly dark like the target: on the two blotch-heavy images SSIM rises (522: 0.535 → 0.627, 514: 0.679 → 0.728) and PSNR too. But ε changes the whole tone curve, so typical images get darker (206: 17.89 → 16.45 dB) and the mean val PSNR drops.
 
 **Conclusion**: the colour fix works (+0.61 dB, SSIM unchanged, visibly better). The blotch fix, as designed, **does not pay off on average**: it helps the few images with many black pixels and hurts the majority, because it is a global curve change rather than a local one. Not tuned further (by agreement). v1_fixed val: 19.93 dB / 0.800.
+
+## 2026-12-12 — Main method choice: v1_fixed_blotch
+
+**Decision (user)**: the project's main method is **v1_fixed_blotch** = v1_fixed + black-blotch fix
+(ε = 0.001, target_mean 0.60, chroma strength 0.5; all other settings as v1_fixed).
+`configs/v1_fixed_blotch.yaml`, registered as method `v1_fixed_blotch` (`MAIN_METHOD` in `src/methods/__init__.py`).
+`v1_original` is now also a registered method (reads the frozen `configs/v1_original.yaml`).
+
+**Rationale: visual quality, not PSNR.** The blotch fix removes the speckled grey blotches in very dark
+regions, which is the most visible artefact of v1. It is explicitly **not** the best method by the metrics:
+val 19.18 dB (19.185) / 0.783 SSIM vs. v1_fixed 19.93 dB / 0.800 (re-measured with evaluate.py,
+identical to the ablation row `both_fixes`; v1_original re-measured: 19.32 / 0.799, unchanged).
+ε and target_mean were taken from the val sweep (best ε > 0 setting), not tuned on test.
+
+## 2026-12-12 — Phase 4: test-set evaluation (eval15, single run)
+
+All seven methods measured once on eval15 with the settings fixed on val (no re-tuning);
+command log `results/test_run_log.txt`. Formatted table: `results/test_table.md`.
+
+| method | val PSNR | val SSIM | test PSNR | test SSIM | ms/image |
+|---|---|---|---|---|---|
+| identity | 7.47 | 0.169 | 7.77 ± 2.53 | 0.195 ± 0.092 | 0.4 |
+| gamma_fixed | 12.85 | 0.563 | 13.28 ± 4.09 | 0.593 ± 0.123 | 6.9 |
+| gamma_tuned | 16.94 | 0.613 | 16.87 ± 2.74 | 0.635 ± 0.099 | 6.4 |
+| clahe | 15.98 | 0.482 | 15.47 ± 2.29 | 0.456 ± 0.090 | 7.3 |
+| v1_original | 19.32 | 0.799 | 18.06 ± 3.15 | 0.765 ± 0.098 | 29.8 |
+| v1_fixed | 19.93 | 0.800 | **18.69 ± 3.48** | **0.772 ± 0.093** | 34.4 |
+| **v1_fixed_blotch (main)** | 19.18 | 0.783 | 18.58 ± 3.39 | 0.760 ± 0.087 | 35.8 |
+
+**Findings**
+- All three v1 versions clearly beat every baseline on test (+1.2 to +1.8 dB and +0.13 SSIM over the best baseline, gamma_tuned).
+- Val → test: v1 versions lose 0.6–1.3 dB, baselines stay roughly the same. Likely partly val-selection
+  optimism (many settings tried on val) and partly the small test set (15 images, std ≈ 3.4 dB → standard error of the mean ≈ 0.9 dB).
+- Ranking of the v1 versions: v1_fixed > v1_fixed_blotch > v1_original in PSNR, but the gap between v1_fixed and the main
+  method shrinks from 0.75 dB (val) to 0.11 dB (test). SSIM: the main method is the lowest of the three (0.760).
+- Per image (main vs. v1_fixed): PSNR better on 8/15, SSIM better on only 1/15.
+
+**Figures** (`scripts/make_figures.py`, reads the saved outputs, nothing recomputed)
+- `results/figures/test_comparison_{1,2,3}.png`: all 15 test images; input | gamma_fixed | gamma_tuned | clahe | v1_original | v1_fixed | v1_fixed_blotch (main, blue frame) | target.
+- `results/figures/test_best_worst.png`: 3 best / 3 worst images of the main method by PSNR, with crops at the window of largest error.
+- `results/figures/test_blackest_regions.png`: the 4 test images with the most exactly-black input pixels, cropped at the blackest window.
+
+**Best and worst 3 (main method, test PSNR)** — brightness = mean RGB, chroma = mean Lab chroma, output / target
+- Best: 22 (24.88 dB), 146 (23.55), 547 (21.48). Moderately dark scenes; overall brightness matches the target well
+  (22: 0.51 / 0.53, 146: 0.53 / 0.53). Remaining error is mainly colour: saturated objects (red clothes, red fabric)
+  are still much weaker than in the target (chroma 22: 3.5 / 11.5, 146: 6.4 / 13.1).
+- Worst: 55 (13.19), 179 (13.55), 23 (15.23).
+  - 55 and 23: **under-brightening**. The targets are much brighter than the result (55: 0.38 / 0.58, 23: 0.42 / 0.57);
+    the auto-γ aims at one global target_mean (0.60 in the input-L sense) for every image, and these are among the darkest inputs
+    (5.9 % and 4.4 % exactly black). Colour is also very weak (chroma 4.0 / 10.9, 3.9 / 11.9).
+  - 179: **over-brightening + colour shift**. The target is a dark, strongly saturated scene (brightness 0.28), our result is 0.48;
+    the pinks/magentas become pastel pink. Every method that aims at a fixed brightness is penalised here; gamma_fixed (weakest curve) is the best method on this image (20.46 dB).
+  - Noise is not the dominant error in the worst cases; brightness mismatch and colour are.
+
+**The blotch fix on test (honest note)**
+- Visually it does what it was designed for: in the blackest regions (`test_blackest_regions.png`) the speckled black/grey
+  pattern of v1_original / v1_fixed becomes a smooth dark area (clearest on 55 and 778).
+- But on test the blotch-heavy images are mostly *not* helped by the metric: 55 −0.81 dB, 23 −1.11 dB, 778 −0.49 dB, only 493 +0.97 dB.
+  Reason seen in the crops: in 55 and 23 the regions that are exactly black in the input are bright, coloured objects in the target
+  (a box, folded clothes), so the information is lost in the input, and making them uniformly dark is smoother but not closer to the target.
+  On val, the inspected blotch regions were genuinely black objects (black bag), which is why it helped there.
+- So the visual argument for the main method holds for the artefact (no blotches), while the metrics on test place it between v1_fixed and v1_original.
+
+**Not done**: optional item "own dark photos" (no photos provided yet).

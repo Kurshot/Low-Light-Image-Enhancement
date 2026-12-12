@@ -16,7 +16,9 @@ from . import baselines, v1_classical
 SECTION = "section"
 _REGISTRY = {
     "v1": (v1_classical.enhance, SECTION),
+    "v1_original": (v1_classical.enhance, SECTION),
     "v1_fixed": (v1_classical.enhance, SECTION),
+    "v1_fixed_blotch": (v1_classical.enhance, SECTION),  # main method
     "identity": (baselines.identity, []),
     "gamma_fixed": (baselines.gamma, ["gamma"]),
     "gamma_tuned": (baselines.gamma, ["gamma"]),
@@ -26,12 +28,21 @@ _REGISTRY = {
 # Default config file for each method
 DEFAULT_CONFIGS = {
     "v1": "configs/v1.yaml",
+    "v1_original": "configs/v1_original.yaml",
     "v1_fixed": "configs/v1_fixed.yaml",
+    "v1_fixed_blotch": "configs/v1_fixed_blotch.yaml",
     "identity": "configs/baselines.yaml",
     "gamma_fixed": "configs/baselines.yaml",
     "gamma_tuned": "configs/baselines.yaml",
     "clahe": "configs/baselines.yaml",
 }
+
+# Config section to read, when it differs from the method name.
+# configs/v1_original.yaml is a frozen copy of configs/v1.yaml and keeps its "v1" section.
+SECTION_KEYS = {"v1_original": "v1"}
+
+# The project's main method (marked in final tables and figures)
+MAIN_METHOD = "v1_fixed_blotch"
 
 
 def available_methods():
@@ -48,10 +59,10 @@ def load_method_params(name, config_path=None):
     config_path = config_path or DEFAULT_CONFIGS[name]
     with open(config_path) as f:
         cfg = yaml.safe_load(f) or {}
-    params = cfg.get(name) or {}
+    params = cfg.get(SECTION_KEYS.get(name, name)) or {}
     if required == SECTION:
         if not params:
-            raise ValueError(f"No '{name}' section found in {config_path}")
+            raise ValueError(f"No '{SECTION_KEYS.get(name, name)}' section found in {config_path}")
         return {"cfg": params}
     missing = [k for k in required if params.get(k) is None]
     if missing:

@@ -124,9 +124,9 @@ $$y = x^{\gamma}, \quad 0 < \gamma < 1, \; x \in [0,1]$$
 **Amaç:** v1 ile elimizde tek başına savunulabilir bir proje olduğundan emin olmak.
 
 **Yapılacaklar**
-- [ ] **Test seti (eval15) üzerinde bir kez** ölç: identity, gamma, CLAHE, v1
-- [ ] `scripts/make_figures.py`: örnek görüntülerde karanlık / baseline'lar / v1 / hedef yan yana
-- [ ] En iyi ve **en kötü** üç örneği seç, neden öyle olduğunu kısaca yorumla (gürültü mü, patlama mı, renk kayması mı)
+- [x] **Test seti (eval15) üzerinde bir kez** ölç: identity, gamma, CLAHE, v1 (v1_original, v1_fixed, v1_fixed_blotch — ana yöntem: v1_fixed_blotch)
+- [x] `scripts/make_figures.py`: örnek görüntülerde karanlık / baseline'lar / v1 / hedef yan yana
+- [x] En iyi ve **en kötü** üç örneği seç, neden öyle olduğunu kısaca yorumla (gürültü mü, patlama mı, renk kayması mı)
 - [ ] Kendi çektiğimiz 3-5 karanlık fotoğrafta v1'i dene (isteğe bağlı, hedefi olmadığı için sadece görsel)
 
 **Bitti sayılır:** Test tablosu ve görseller `results/` altında, `PROGRESS.md`'de v1 için kısa bir özet. **Burada duraklayıp kullanıcıya sor:** v2'ye geçelim mi?
