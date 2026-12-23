@@ -238,3 +238,37 @@ Not yet compiled: no LaTeX engine on the machine (tectonic install pending).
 - ε = 0.001 is the smallest non-zero value of the ε grid {0.001 … 0.032}; smaller values were not tested.
 - Verified unchanged: blotch mechanism (522/103: γ 0.186/0.201, smallest non-zero L/100 after denoising 1.2e-4 → 0.187/0.164 after the curve),
   val exactly-black pixels mean 2.21 %, max 19.0 %; auto γ beat fixed γ in both colour spaces in every pass of both rounds.
+
+## 2026-12-23 — Plan change for v2: training on Kaggle GPU (user decision)
+- v2 will be trained on a free Kaggle Notebook GPU instead of the laptop CPU. Workflow: code is written and sanity-checked
+  (overfit test) locally on CPU, pushed to GitHub, trained on Kaggle (clones the repo; LOL uploaded as a private Kaggle dataset),
+  and the best checkpoint is downloaded. Evaluation (val, then test once) stays local with the same `evaluate.py`, so the runtime
+  column of every method is measured on the same laptop CPU.
+- v2 is developed on the git branch `v2`; v1 files and results are not modified (v2 only adds new files and new summary rows).
+- The interim report says training is CPU-bound; the final report must state the change.
+
+## 2026-12-23 — Phase 5: paired data loader
+**What was done**
+- `src/dataset.py`:
+  - `PairedCropDataset` (training): random aligned crops (default 96×96); the same window and the same augmentation
+    (random horizontal/vertical flip and 90° rotation, i.e. the 8 symmetries of a square) for low and high.
+    One epoch = `crops_per_image` (default 8) crops per training image → 3480 crops for 435 images.
+  - `FullImageDataset` (validation): full 400×600 images, no augmentation.
+  - Images are held in memory as uint8 (~0.6 GB for train) and converted to float32 tensors (3, H, W) in [0, 1] per sample.
+    Random numbers come from torch so that DataLoader workers draw different crops.
+- `scripts/check_dataset.py`: three checks; figure → `results/figures/v2_batch_check.png`.
+
+**Checks**
+1. Same-image test (the same image given as low and as high): all 21 750 augmented crops bit-identical → crop window and
+   augmentation are shared exactly. PASS.
+2. Shift test (edge-map correlation of brightened low vs. high at offsets up to ±4 px): best match at (0, 0) for 160/200
+   random crops. The misses are mostly ±1 px. On full images: 406/435 pairs peak at (0, 0); 29 pairs peak at 1–3 px, a few clearly
+   (677, 569, 701, 494, 495: correlation gain 43–79 %; consecutive numbers such as 494/495 and 568–571, i.e. the same capture sessions).
+   Since check 1 proves the code is exact, this is a property of LOL: a small number of pairs are themselves shifted by 1–2 px
+   (slight camera movement between the two exposures). Left as is (the val/test targets have the same property; at most a slight blur effect on training).
+3. Visual check of one augmented batch: all 8 pairs show the same scene region, rotated/flipped together.
+
+Validation dataset: 50 full images of shape (3, 400, 600). Note for Phase 6: 400 and 600 are divisible by 8, so a U-Net with
+3 down-sampling levels needs no padding; with 4 levels, padding is required (600/16 is not an integer).
+
+**Open issue:** None.

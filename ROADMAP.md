@@ -136,9 +136,9 @@ $$y = x^{\gamma}, \quad 0 < \gamma < 1, \; x \in [0,1]$$
 **Açıklama:** v2 eşli öğrenme yapar: model karanlık görüntüyü görür, aydınlık eşini hedef olarak alır. Küçük veri ve CPU nedeniyle tam görüntü yerine **rastgele kırpmalarla** eğitiriz.
 
 **Yapılacaklar**
-- [ ] `src/dataset.py`: eşli yükleyici; **aynı** rastgele kırpmayı low ve high'a uygular (örn. 96×96), yatay/dikey çevirme ve 90° döndürme ile veri artırma
-- [ ] Val için kırpma yok, tam görüntü (ya da sabit merkez kırpma)
-- [ ] Hızlı doğrulama: bir batch'i çizip low/high kırpmalarının hizalı olduğunu göster
+- [x] `src/dataset.py`: eşli yükleyici; **aynı** rastgele kırpmayı low ve high'a uygular (örn. 96×96), yatay/dikey çevirme ve 90° döndürme ile veri artırma
+- [x] Val için kırpma yok, tam görüntü (ya da sabit merkez kırpma)
+- [x] Hızlı doğrulama: bir batch'i çizip low/high kırpmalarının hizalı olduğunu göster
 
 **Bitti sayılır:** Bir batch görselleştirilmiş ve hizalama doğru.
 
