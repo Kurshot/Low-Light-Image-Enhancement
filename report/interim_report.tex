@@ -1,0 +1,223 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\title{BLG 506E -- Computer Vision\\Term Project Interim Report\\[0.5em]\large Low-Light Image Enhancement on the LOL Dataset}
+\author{{[Student Name(s)]} \quad [Student ID(s)]}
+\date{December 13, 2026, at 23:59}
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Images captured under low illumination suffer from low brightness, low contrast, strong sensor noise and faded colours. Because few photons reach the sensor, the signal is weak relative to the noise, and quantisation leaves only a small number of distinct intensity levels in the dark regions. Such images are difficult to interpret for human observers and degrade the performance of downstream vision tasks such as detection and recognition. Low-light image enhancement aims to recover a well-exposed image of the same scene from a dark input. The problem is more involved than a global increase in brightness: brightening also amplifies noise, colour has to be restored, and regions of different brightness within one image require different amounts of correction.
+
+The objective of this project is to design, implement and evaluate two enhancement methods of our own. The first, v1, is a classical pipeline without any learning that combines colour-space separation, an image-adaptive brightening curve, contrast-limited histogram equalisation and edge-preserving denoising. The second, v2, is a compact U-Net trained on the paired low/normal-light images of the LOL dataset~\cite{wei2018}. Both methods are compared with simple baselines (the unprocessed input, gamma correction and CLAHE) under a single evaluation protocol based on PSNR and SSIM.
+
+The project does not aim to compete with state-of-the-art methods. Its purpose is to build both methods from first principles and to explain their successes and failures through controlled experiments. All experiments are performed on a laptop CPU, which constrains the size of the learned model. At the time of writing, the evaluation framework, the baselines and v1, including its evaluation on the test set, are complete; v2 is in the planning stage.
+
+\section{Related Work}
+\paragraph{Histogram- and curve-based methods.} Global histogram equalisation redistributes intensities over the full dynamic range but tends to over-enhance noise and homogeneous regions. Adaptive histogram equalisation and its contrast-limited variant CLAHE~\cite{pizer1987,zuiderveld1994} operate on local tiles and clip the histogram to limit noise amplification. Gamma correction, $y = x^{\gamma}$ with $\gamma<1$, is the simplest brightening curve and lifts dark values considerably more than bright ones.
+
+\paragraph{Retinex-based methods.} Retinex theory~\cite{land1971} models an image as the product of reflectance and illumination. Multi-scale Retinex with colour restoration~\cite{jobson1997} estimates the illumination with Gaussian surround functions at several scales, and LIME~\cite{guo2017lime} estimates a per-pixel illumination map that is refined with a structure prior before brightening.
+
+\paragraph{Denoising.} Since brightening amplifies sensor noise, enhancement is commonly combined with edge-preserving denoising, such as the bilateral filter~\cite{tomasi1998}, which averages pixels that are close in both space and intensity, or non-local means (NLM)~\cite{buades2005}, which averages pixels with similar surrounding patches.
+
+\paragraph{Learning-based methods.} Wei et al.~\cite{wei2018} introduced the LOL dataset together with RetinexNet, a network that learns a Retinex decomposition from paired data. KinD~\cite{zhang2019kind} builds on this decomposition with separate sub-networks for illumination adjustment and reflectance restoration. Zero-DCE~\cite{guo2020zerodce} trains a lightweight network without reference images to predict pixel-wise brightening curves, and EnlightenGAN~\cite{jiang2021} relies on unpaired adversarial training. A comprehensive survey is given by Li et al.~\cite{li2022survey}. For image restoration with encoder--decoder networks, the U-Net architecture~\cite{ronneberger2015} and a combination of $\mathcal{L}_1$ and SSIM losses~\cite{zhao2017} are widely used.
+
+\paragraph{Relation to our approach.} v1 can be regarded as a hand-crafted member of the curve-based family: instead of learning curves as in Zero-DCE~\cite{guo2020zerodce}, it derives a single gamma curve per image from global image statistics and combines it with CLAHE~\cite{zuiderveld1994} and bilateral filtering~\cite{tomasi1998}. v2 follows the supervised encoder--decoder approach on LOL~\cite{wei2018,ronneberger2015,zhao2017}, scaled down to a model that can be trained on a CPU.
+
+\section{Proposed Method}
+\subsection{Dataset and Protocol}
+We use the LOL dataset (version 1)~\cite{wei2018}, which consists of 485 training pairs and 15 test pairs of $600\times400$ RGB images, each pair depicting the same scene under low and normal illumination. The inputs are very dark: on a $[0,1]$ scale, the mean intensity of the low-light training images is 0.06 (5th--95th percentile: 0.016--0.119), compared with 0.46 for the normal-light images. A validation set of 50 pairs was drawn from the training set with a fixed random seed (42), leaving 435 pairs for training v2. All design decisions and parameters were selected on the validation set. The test set was evaluated exactly once, for the comparison in Section~\ref{sec:test}, without any subsequent tuning. All methods share a common interface (an RGB image in $[0,1]$ is mapped to an RGB image in $[0,1]$) and a common evaluation routine, and all parameters are read from configuration files.
+
+\subsection{v1: Classical Enhancement Pipeline}
+Figure~\ref{fig:pipeline} gives an overview of v1. The method processes only the lightness channel and treats the chromatic channels separately.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=1.0cm, inner sep=3pt},
+  io/.style={align=center, font=\footnotesize},
+  arr/.style={-{Stealth[length=2mm]}},
+  node distance=0.42cm]
+  \node[io] (in) {Low-light\\input (RGB)};
+  \node[box, right=of in] (dn) {Bilateral\\denoising};
+  \node[box, right=of dn] (lab) {RGB\\$\rightarrow$ Lab};
+  \node[box, right=of lab] (curve) {Adaptive gamma\\curve on $Y$\\($\gamma$ from $\mu$, $t$; $\varepsilon$)};
+  \node[box, right=of curve] (clahe) {CLAHE\\on $Y$};
+  \node[box, right=of clahe] (rgb) {Lab\\$\rightarrow$ RGB};
+  \node[io, right=of rgb] (out) {Enhanced\\output};
+  \node[box, below=0.55cm of clahe] (chroma) {Chroma gain $k$\\on $(a,b)$};
+  \draw[arr] (in) -- (dn);
+  \draw[arr] (dn) -- (lab);
+  \draw[arr] (lab) -- node[above, font=\scriptsize] {$Y$} (curve);
+  \draw[arr] (curve) -- (clahe);
+  \draw[arr] (clahe) -- node[above, font=\scriptsize] {$Y'$} (rgb);
+  \draw[arr] (rgb) -- (out);
+  \draw[arr] (lab.south) |- node[pos=0.75, below, font=\scriptsize] {$(a,b)$} (chroma.west);
+  \draw[arr] (chroma.east) -| (rgb.south);
+  \draw[arr, dashed] (clahe.south) -- node[right, font=\scriptsize] {$\mu'/\mu$} (chroma.north);
+\end{tikzpicture}
+\caption{Overview of the v1 pipeline. Only the lightness channel $Y$ is brightened; the chromatic channels $(a,b)$ are scaled by a single per-image factor derived from the brightness gain. The offset $\varepsilon$ and the chroma gain are the two extensions described in Section~\ref{sec:fixes}.}
+\label{fig:pipeline}
+\end{figure}
+
+\paragraph{Denoising.} The input is first filtered with a bilateral filter in RGB (diameter 9, $\sigma_{\text{space}}=5$ pixels, $\sigma_{\text{color}}=0.02$). The filter is applied to the whole RGB image because the sensor noise in LOL also appears as colour speckles. Among the four variants evaluated (bilateral filtering or NLM, each applied before or after brightening), bilateral filtering before brightening achieved the highest validation PSNR in both rounds of the parameter search, which we attribute to the noise being removed while its amplitude is still small. For NLM, the preferred order differed between the two rounds.
+
+\paragraph{Colour-space separation.} The denoised image is converted to CIE Lab, and the lightness channel is normalised to $Y = L/100 \in [0,1]$; the chromatic channels $(a,b)$ are kept aside. Lab consistently outperformed HSV in our experiments.
+
+\paragraph{Adaptive gamma curve.} For each image, the exponent $\gamma$ is chosen such that the mean lightness $\mu$ of the image is mapped to a target value $t$:
+\begin{equation}
+  \mu^{\gamma} = t \quad\Longrightarrow\quad \gamma = \operatorname{clip}\!\left(\frac{\log t}{\log \mu},\; 0.05,\; 1\right).
+  \label{eq:gamma}
+\end{equation}
+Darker images therefore receive a smaller exponent and are brightened more strongly. The curve is then applied to every pixel,
+\begin{equation}
+  f(Y) = \frac{(Y+\varepsilon)^{\gamma} - \varepsilon^{\gamma}}{(1+\varepsilon)^{\gamma} - \varepsilon^{\gamma}},
+  \label{eq:curve}
+\end{equation}
+which reduces to the plain gamma curve $f(Y)=Y^{\gamma}$ for $\varepsilon = 0$; the role of $\varepsilon>0$ is explained in Section~\ref{sec:fixes}. The image-adaptive exponent outperformed a single fixed exponent for both colour spaces in all passes of the parameter search.
+
+\paragraph{Contrast enhancement.} CLAHE~\cite{zuiderveld1994} is applied to the brightened lightness channel with a clip limit of 1.5 and a single $1\times1$ tile. The validation search thus selected a global contrast-limited equalisation rather than a local one; we observed the same tendency for the CLAHE baseline.
+
+\paragraph{Parameter selection.} The parameters of v1 were selected by a coordinate search on the validation set, using the mean PSNR as the criterion. The stages (curve, CLAHE, denoising) were optimised one at a time and the procedure was repeated until a full pass produced no change. The search was run in two rounds (183 and 190 settings), the second with grids extended where the first had selected values at a grid boundary; the second round converged with a target brightness of $t = 0.45$. We refer to the resulting method as \textbf{v1-Base}. As a coordinate search, this procedure does not guarantee a global optimum.
+
+\subsection{Extensions Motivated by Visual Inspection}
+\label{sec:fixes}
+Although v1-Base achieved good scores, visual inspection of its outputs revealed two artefacts that are not apparent from the metrics.
+
+\paragraph{Faded colours and chroma gain.} Only the lightness channel is brightened, whereas Lab $a$ and $b$ are absolute chromatic coordinates. The outputs therefore appear nearly grey: the mean Lab chroma $\sqrt{a^2+b^2}$ of v1-Base on the validation set is 2.47, compared with 10.68 for the targets. We scale both chromatic channels with a single per-image factor that follows the brightness gain,
+\begin{equation}
+  (a,b) \leftarrow k\,(a,b), \qquad k = \left(\frac{\mu'}{\mu}\right)^{s},
+  \label{eq:chroma}
+\end{equation}
+where $\mu$ and $\mu'$ denote the mean lightness before the curve and after CLAHE, respectively, and $s$ is a strength parameter. A single factor per image is used deliberately, since a per-pixel ratio becomes unstable in near-black pixels and would amplify colour noise. With $s = 0.5$ (selected on the validation set), the mean chroma increases to 7.78.
+
+\paragraph{Black blotches and the offset curve.} In very dark regions, v1-Base produces a speckled pattern of black and grey patches. The cause is the infinite slope of $Y^{\gamma}$ at zero for $\gamma<1$: pixels whose lightness is exactly zero remain zero, whereas pixels with the smallest non-zero lightness (about $1.2\times10^{-4}$ after denoising) are lifted to 0.16--0.19 for the exponents selected for such images ($\gamma \approx 0.19$--$0.20$). On average, 2.2\% of the validation input pixels are exactly black, and up to 19\% in a single image. The offset curve of Eq.~\eqref{eq:curve} with $\varepsilon>0$ has a finite slope at zero and is normalised such that $f(0)=0$ and $f(1)=1$, so small differences near black remain small. Because the exponent is still computed by Eq.~\eqref{eq:gamma}, the offset curve also darkens the image as a whole; $\varepsilon$ was therefore searched jointly with the target brightness $t$ ($\varepsilon \in \{0.001, \ldots, 0.032\}$, $t \in \{0.45, \ldots, 0.80\}$). The best setting with $\varepsilon > 0$ was $\varepsilon = 0.001$, the smallest non-zero value in the grid, with $t = 0.60$; smaller values were not evaluated.
+
+\paragraph{Method variants and choice of the main method.} The two extensions yield three variants that share all other parameters: \textbf{v1-Base} (no extension, $t=0.45$), \textbf{v1-C} (chroma gain with $s=0.5$, $t=0.45$), and \textbf{v1-CB} (chroma gain and offset curve with $s=0.5$, $\varepsilon=0.001$, $t=0.60$). v1-C achieves the highest validation PSNR (19.93\,dB, SSIM 0.800). We nevertheless adopt \textbf{v1-CB as the main v1 method}. This choice is based on visual quality rather than on the metrics: v1-CB removes the blotch artefact, which is the most conspicuous flaw of the pipeline, at the cost of lower validation scores (19.18\,dB, SSIM 0.783). All three variants are reported throughout so that this trade-off remains visible.
+
+\subsection{v2: Lightweight Learned Model (Planned)}
+v2 will be a small U-Net~\cite{ronneberger2015} with two to three encoder--decoder levels and a small number of filters, targeting a model size of a few hundred thousand parameters, which maps the low-light image directly to the enhanced image. Given the limited data and CPU-only training, the network will be trained on random $96\times96$ crops, where the same crop is taken from the low- and normal-light images, with horizontal and vertical flips and $90^\circ$ rotations as data augmentation; validation will be performed on full images. The training objective is
+\begin{equation}
+  \mathcal{L} = \mathcal{L}_1 + \lambda\,\bigl(1-\mathrm{SSIM}\bigr),
+\end{equation}
+where the $\mathcal{L}_1$ term penalises pixel-wise errors and the SSIM term encourages the preservation of local structure and contrast~\cite{zhao2017}. The model will be optimised with Adam; the checkpoint with the lowest validation loss will be retained, and training will be stopped after ten epochs without improvement. Before full training, the implementation will be verified by overfitting a subset of four to eight images, and the time per epoch will be measured to estimate the total training time.
+
+\subsection{Expected Outputs and Changes to the Initial Plan}
+The expected outputs are reproducible implementations of both methods, a final comparison of all methods on the test set in terms of PSNR, SSIM, number of parameters and runtime, ablation studies for v1 and v2, and a qualitative analysis of successes and failure cases. Compared with the initial plan, v1 has been extended with the chroma gain and the offset curve, and the main method has been selected on the basis of visual quality instead of validation PSNR. In addition to gamma correction with a fixed exponent, we include a gamma baseline and a CLAHE baseline whose parameters were tuned on the validation set, in order to provide stronger reference points.
+
+\section{Experimental Results}
+\subsection{Evaluation Protocol}
+Performance is measured with PSNR (data range 1) and SSIM~\cite{wang2004} (Gaussian window of size $11\times11$ with $\sigma = 1.5$, averaged over the three RGB channels) between the enhanced image and the normal-light reference; higher values are better for both. We also report the mean runtime of the enhancement step per image, measured on an AMD Ryzen 7 3700U laptop CPU without GPU acceleration. The unprocessed input (Identity) is included as a lower reference, since brightening alone already increases both metrics substantially. The baselines are gamma correction applied to each RGB channel with a fixed exponent $\gamma = 1/2.2$ (Gamma, fixed) and with $\gamma = 0.25$, the best value of a validation sweep over $[0.15, 0.80]$ (Gamma, tuned), and CLAHE on the Lab lightness channel with a clip limit of 24 and a single tile, the best of 30 validation settings.
+
+\subsection{Quantitative Results}
+\label{sec:test}
+Table~\ref{tab:main} reports the results of all methods on the validation set and on the test set; the latter was evaluated once with the parameters fixed on the validation set.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccccr}
+\toprule
+ & \multicolumn{2}{c}{Validation (50 images)} & \multicolumn{2}{c}{Test, LOL eval15 (15 images)} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & PSNR (dB) & SSIM & PSNR (dB) & SSIM & ms/image\\
+\midrule
+Identity         & 7.47  & 0.169 & $7.77 \pm 2.53$  & $0.195 \pm 0.092$ & 0.4\\
+Gamma (fixed)    & 12.85 & 0.563 & $13.28 \pm 4.09$ & $0.593 \pm 0.123$ & 6.9\\
+Gamma (tuned)    & 16.94 & 0.613 & $16.87 \pm 2.74$ & $0.635 \pm 0.099$ & 6.4\\
+CLAHE            & 15.98 & 0.482 & $15.47 \pm 2.29$ & $0.456 \pm 0.090$ & 7.3\\
+\midrule
+v1-Base          & 19.32 & 0.799 & $18.06 \pm 3.15$ & $0.765 \pm 0.098$ & 29.8\\
+v1-C             & \textbf{19.93} & \textbf{0.800} & $\mathbf{18.69} \pm 3.48$ & $\mathbf{0.772} \pm 0.093$ & 34.4\\
+v1-CB (main)     & 19.18 & 0.783 & $18.58 \pm 3.39$ & $0.760 \pm 0.087$ & 35.8\\
+\bottomrule
+\end{tabular}
+\caption{Results on LOL. Test scores are given as mean $\pm$ standard deviation over images. All parameters were selected on the validation set, and the test set was evaluated once. Runtimes refer to the test set.}
+\label{tab:main}
+\end{table}
+
+All three variants of v1 outperform every baseline on the test set, by 1.2--1.8\,dB in PSNR and by approximately 0.13 in SSIM relative to the strongest baseline, Gamma (tuned), at a runtime of 30--36\,ms per image. From the validation to the test set, the v1 variants lose 0.6--1.3\,dB, whereas the baselines remain approximately unchanged. A plausible explanation is selection bias, since considerably more configurations of v1 than of the baselines were compared on the validation set. The test set is, moreover, small: with a standard deviation of about 3.4\,dB over 15 images, the standard error of the mean is approximately 0.9\,dB, so differences of a few tenths of a decibel between the v1 variants are not statistically meaningful. The main method, v1-CB, ranks second in PSNR and third in SSIM among the variants; its PSNR gap to v1-C decreases from 0.75\,dB on the validation set to 0.11\,dB on the test set.
+
+\subsection{Ablation Study}
+Table~\ref{tab:ablation} reports the effect of removing individual components of v1-C and of the different combinations of the two extensions on the validation set.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Variant & PSNR (dB) & SSIM & $\Delta$PSNR & $\Delta$SSIM\\
+\midrule
+v1-C (complete)                      & 19.93 & 0.800 & -- & --\\
+without gamma curve                  & 9.05  & 0.360 & $-10.89$ & $-0.440$\\
+without CLAHE                        & 17.24 & 0.762 & $-2.69$  & $-0.038$\\
+without denoising                    & 19.44 & 0.627 & $-0.50$  & $-0.173$\\
+gamma curve only                     & 17.08 & 0.657 & $-2.85$  & $-0.143$\\
+HSV instead of Lab                   & 18.26 & 0.740 & $-1.67$  & $-0.060$\\
+\midrule
+no extension (v1-Base)               & 19.32 & 0.799 & $-0.61$  & $-0.001$\\
+offset curve only                    & 18.65 & 0.781 & $-1.28$  & $-0.019$\\
+both extensions (v1-CB)              & 19.18 & 0.783 & $-0.75$  & $-0.017$\\
+\bottomrule
+\end{tabular}
+\caption{Ablation study on the validation set (50 images); differences are relative to v1-C.}
+\label{tab:ablation}
+\end{table}
+
+The gamma curve accounts for most of the improvement: without it, PSNR drops by 10.9\,dB. CLAHE contributes mainly to PSNR, whereas denoising contributes mainly to SSIM ($+0.17$), which is consistent with amplified sensor noise disrupting local structure when it is not removed. The advantage of Lab over HSV is plausibly due to the fact that brightening the HSV value channel preserves saturation and therefore also amplifies colour noise. The chroma gain improves PSNR by 0.61\,dB at $s = 0.5$; the validation PSNR for $s \in \{0, 0.25, 0.5, 0.75, 1\}$ is 19.32, 19.64, 19.93, 19.12 and 16.62\,dB, respectively. The offset curve reduces the average scores, both alone and in combination with the chroma gain.
+
+\subsection{Qualitative Results and Failure Analysis}
+Figure~\ref{fig:qual} shows the test images with the highest, the median and the lowest PSNR of v1-CB. In the most successful cases (e.g., test images \#22 and \#146), the global brightness closely matches the reference (mean intensity 0.51 versus 0.53 for \#22), and the remaining error is predominantly chromatic: strongly saturated objects such as red garments remain considerably paler than in the reference (mean Lab chroma 3.5 versus 11.5 for \#22). The failure cases fall into two categories. Images \#55 and \#23 are under-exposed after enhancement; they are among the darkest test inputs, and their references are considerably brighter than our results (mean intensity 0.38 versus 0.58 for \#55), because the adaptive curve maps every image to the same target brightness. Image \#179 shows the opposite behaviour: its reference is a dark and highly saturated scene (mean intensity 0.28), which our method brightens to 0.48 while rendering magenta tones as pale pink; on this image, Gamma (fixed), the weakest curve, is the best of all methods (20.46\,dB). In the worst cases, the dominant sources of error are thus incorrect global brightness and insufficient saturation rather than residual noise. The baselines exhibit the expected artefacts: Gamma (tuned) visibly amplifies noise and introduces a slight colour cast, and CLAHE yields nearly colourless images with amplified noise.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/qualitative_test.png}
+\caption{Test images with the highest (\#22), median (\#1) and lowest (\#55) PSNR of the main method v1-CB (blue frame). Values denote PSNR / SSIM over the whole image.}
+\label{fig:qual}
+\end{figure}
+
+Figure~\ref{fig:blotch} examines the effect of the offset curve in the regions with the highest density of exactly-black input pixels. The offset curve achieves its design goal: the speckled pattern produced by v1-Base and v1-C is replaced by a smooth dark region. Whether this is beneficial in terms of the metrics depends on the scene content. In validation image \#522, the affected region is a genuinely black object (a bag), and SSIM increases from 0.535 to 0.627 relative to v1-C. In test images \#55 and \#23, by contrast, the regions that are black in the input correspond to bright, coloured objects in the reference (a box and folded garments). Since this information is absent from the input, a smooth dark region is visually cleaner but not closer to the reference (\#55: $-0.81$\,dB, \#23: $-1.11$\,dB relative to v1-C). Furthermore, because $\varepsilon$ modifies the global curve, it also darkens images that contain no black pixels. On the test set, v1-CB improves PSNR over v1-C on 8 of the 15 images, but SSIM on only one.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/blotch_crops.png}
+\caption{$120\times120$ crops centred on the window with the most exactly-black input pixels; the input is brightened by a factor of six for visibility. Values denote PSNR / SSIM over the whole image. The offset curve of v1-CB (blue frame) removes the speckled pattern; this is beneficial when the region is genuinely black (validation \#522) but not when the input has lost the content of a bright object (test \#55).}
+\label{fig:blotch}
+\end{figure}
+
+\subsection{Status of the Experiments}
+The following experiments have been completed: data preparation and the validation split; the common evaluation framework; the three baselines including their validation sweeps; the parameter search, denoising-order comparison and ablation study for v1; the development and analysis of the two extensions; the single test-set evaluation of all baselines and v1 variants; and the qualitative and failure analysis. The remaining experiments are the implementation of a paired data loader with aligned random crops; the implementation, overfitting test, timing and training of v2; an ablation study for v2 (with and without the SSIM term or several values of $\lambda$, or alternatively different model sizes); the single test-set evaluation of v2 and the final comparison including model size and runtime; and, optionally, a qualitative evaluation on our own low-light photographs.
+
+\section{Conclusion and Future Work}
+We have established a reproducible evaluation framework on the LOL dataset, implemented three baselines and developed a classical enhancement pipeline in three variants. All variants of v1 clearly outperform the baselines on the held-out test set (18.06--18.69\,dB PSNR and 0.760--0.772 SSIM, compared with at most 16.87\,dB and 0.635 for the baselines). The ablation study shows that the image-adaptive gamma curve is the essential component, while CLAHE and denoising contribute primarily to PSNR and SSIM, respectively. A simple global chroma gain restores a substantial part of the lost colour and improves both metrics. We have selected v1-CB as the main method because of its visual quality, accepting a lower validation score (19.18 versus 19.93\,dB).
+
+Several challenges have emerged. PSNR is dominated by the agreement in global brightness, which led the validation-based selection to favour global settings such as CLAHE with a single tile, and it does not capture artefacts such as the black blotches. Because the offset curve acts on the global tone curve, it benefits only a few images and degrades others. A single target brightness for all images causes both under- and over-exposure. Finally, the test set contains only 15 images, so small differences between methods are not significant, and the training of v2 is restricted to a CPU.
+
+Before the final report, we will (i) implement the paired data loader with aligned crops and augmentation; (ii) implement the U-Net, verify it by overfitting a small subset, measure the training time and train it with early stopping; (iii) conduct the v2 ablation study and evaluate v2 once on the test set; (iv) produce the final comparison table and figures and discuss whether and why v2 outperforms v1; and (v) document all commands required to reproduce the results. Possible improvements to v1, time permitting, are a local variant of the blotch correction that acts only in the vicinity of exactly-black pixels, an image-dependent target brightness, and a no-reference quality measure such as NIQE to complement PSNR and SSIM.
+
+\section{References}
+% The section heading above comes from the template; suppress the additional heading of thebibliography.
+\begingroup
+\renewcommand{\section}[2]{}
+\begin{thebibliography}{99}
+\bibitem{buades2005} A.~Buades, B.~Coll, and J.-M.~Morel. A non-local algorithm for image denoising. In \emph{Proc.\ IEEE Conf.\ Computer Vision and Pattern Recognition (CVPR)}, 2005.
+\bibitem{guo2020zerodce} C.~Guo, C.~Li, J.~Guo, C.~C.~Loy, J.~Hou, S.~Kwong, and R.~Cong. Zero-reference deep curve estimation for low-light image enhancement. In \emph{Proc.\ IEEE/CVF Conf.\ Computer Vision and Pattern Recognition (CVPR)}, 2020.
+\bibitem{guo2017lime} X.~Guo, Y.~Li, and H.~Ling. LIME: Low-light image enhancement via illumination map estimation. \emph{IEEE Trans.\ Image Processing}, 26(2):982--993, 2017.
+\bibitem{jiang2021} Y.~Jiang, X.~Gong, D.~Liu, Y.~Cheng, C.~Fang, X.~Shen, J.~Yang, P.~Zhou, and Z.~Wang. EnlightenGAN: Deep light enhancement without paired supervision. \emph{IEEE Trans.\ Image Processing}, 30:2340--2349, 2021.
+\bibitem{jobson1997} D.~J.~Jobson, Z.~Rahman, and G.~A.~Woodell. A multiscale retinex for bridging the gap between color images and the human observation of scenes. \emph{IEEE Trans.\ Image Processing}, 6(7):965--976, 1997.
+\bibitem{land1971} E.~H.~Land and J.~J.~McCann. Lightness and retinex theory. \emph{Journal of the Optical Society of America}, 61(1):1--11, 1971.
+\bibitem{li2022survey} C.~Li, C.~Guo, L.~Han, J.~Jiang, M.-M.~Cheng, J.~Gu, and C.~C.~Loy. Low-light image and video enhancement using deep learning: A survey. \emph{IEEE Trans.\ Pattern Analysis and Machine Intelligence}, 44(12):9396--9416, 2022.
+\bibitem{pizer1987} S.~M.~Pizer, E.~P.~Amburn, J.~D.~Austin, R.~Cromartie, A.~Geselowitz, T.~Greer, B.~ter~Haar~Romeny, J.~B.~Zimmerman, and K.~Zuiderveld. Adaptive histogram equalization and its variations. \emph{Computer Vision, Graphics, and Image Processing}, 39(3):355--368, 1987.
+\bibitem{ronneberger2015} O.~Ronneberger, P.~Fischer, and T.~Brox. U-Net: Convolutional networks for biomedical image segmentation. In \emph{Medical Image Computing and Computer-Assisted Intervention (MICCAI)}, 2015.
+\bibitem{tomasi1998} C.~Tomasi and R.~Manduchi. Bilateral filtering for gray and color images. In \emph{Proc.\ IEEE Int.\ Conf.\ Computer Vision (ICCV)}, 1998.
+\bibitem{wang2004} Z.~Wang, A.~C.~Bovik, H.~R.~Sheikh, and E.~P.~Simoncelli. Image quality assessment: From error visibility to structural similarity. \emph{IEEE Trans.\ Image Processing}, 13(4):600--612, 2004.
+\bibitem{wei2018} C.~Wei, W.~Wang, W.~Yang, and J.~Liu. Deep Retinex decomposition for low-light enhancement. In \emph{Proc.\ British Machine Vision Conference (BMVC)}, 2018.
+\bibitem{zhang2019kind} Y.~Zhang, J.~Zhang, and X.~Guo. Kindling the darkness: A practical low-light image enhancer. In \emph{Proc.\ ACM Int.\ Conf.\ Multimedia}, 2019.
+\bibitem{zhao2017} H.~Zhao, O.~Gallo, I.~Frosio, and J.~Kautz. Loss functions for image restoration with neural networks. \emph{IEEE Trans.\ Computational Imaging}, 3(1):47--57, 2017.
+\bibitem{zuiderveld1994} K.~Zuiderveld. Contrast limited adaptive histogram equalization. In P.~S.~Heckbert, editor, \emph{Graphics Gems IV}, pages 474--485. Academic Press, 1994.
+\end{thebibliography}
+\endgroup
+\end{document}

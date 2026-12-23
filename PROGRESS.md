@@ -221,3 +221,20 @@ command log `results/test_run_log.txt`. Formatted table: `results/test_table.md`
 - So the visual argument for the main method holds for the artefact (no blotches), while the metrics on test place it between v1_fixed and v1_original.
 
 **Not done**: optional item "own dark photos" (no photos provided yet).
+
+## 2026-12-12 — Interim report draft and fact check
+
+`report/interim_report.tex` (follows `BLG506E_Interim_Report_Template.tex`; figures from `scripts/make_report_figures.py` → `report/figures/`).
+Method names in the report: v1-Base = `v1_original`, v1-C = `v1_fixed`, v1-CB = `v1_fixed_blotch` (main).
+Not yet compiled: no LaTeX engine on the machine (tectonic install pending).
+
+**Corrections found while fact-checking the report against code, sweep CSVs and data** (earlier entries are left as they were):
+- Denoise order: the Phase 3 entry says "before is better for both filters". This holds for round 1 only. In round 2 (the converged search),
+  bilateral pre was still best overall (19.32 vs. post 19.18), but for NLM *post* beat pre (18.97 vs. 18.92). Correct statement:
+  bilateral-before-brightening was the best of the four variants in both rounds; the NLM order is not consistent.
+- Input brightness: the Phase 1 entry ("~0.02–0.04") came from a few inspected pairs. Whole our485: low mean 0.060
+  (5th–95th percentile 0.016–0.119, range 0.008–0.328), high mean 0.455; eval15: low 0.059, high 0.451.
+- Chroma (mean Lab chroma, whole val set, instead of two images): v1_original 2.47, v1_fixed 7.78, v1_fixed_blotch 7.59, targets 10.68.
+- ε = 0.001 is the smallest non-zero value of the ε grid {0.001 … 0.032}; smaller values were not tested.
+- Verified unchanged: blotch mechanism (522/103: γ 0.186/0.201, smallest non-zero L/100 after denoising 1.2e-4 → 0.187/0.164 after the curve),
+  val exactly-black pixels mean 2.21 %, max 19.0 %; auto γ beat fixed γ in both colour spaces in every pass of both rounds.
