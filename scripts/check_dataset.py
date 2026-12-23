@@ -55,7 +55,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-root", default="data/LOL")
     ap.add_argument("--splits", default="data/splits.json")
-    ap.add_argument("--crop-size", type=int, default=96)
+    ap.add_argument("--crop-size", type=int, default=256)
     ap.add_argument("--out", default="results/figures/v2_batch_check.png")
     args = ap.parse_args()
     torch.manual_seed(0)
@@ -67,6 +67,15 @@ def main():
     same = PairedCropDataset(None, None, crop_size=args.crop_size, crops_per_image=50, pairs=(names, lows, lows))
     ok = all(torch.equal(*same[i]) for i in range(len(same)))
     print(f"[1] same-image test over {len(same)} augmented crops: {'PASS' if ok else 'FAIL'}")
+    same_full = PairedCropDataset(None, None, crop_size="full", crops_per_image=4, pairs=(names, lows, lows))
+    shapes = set()
+    ok_full = True
+    for i in range(len(same_full)):
+        a, b = same_full[i]
+        ok_full &= torch.equal(a, b)
+        shapes.add(tuple(a.shape))
+    print(f"[1b] same-image test, crop_size='full', {len(same_full)} augmented images: "
+          f"{'PASS' if ok_full else 'FAIL'}; output shapes {sorted(shapes)}")
 
     # ---- 2. Shift test on real pairs (no augmentation, so offsets are in image coordinates)
     real = PairedCropDataset(None, None, crop_size=args.crop_size, crops_per_image=1, augment=False,

@@ -272,3 +272,11 @@ Validation dataset: 50 full images of shape (3, 400, 600). Note for Phase 6: 400
 3 down-sampling levels needs no padding; with 4 levels, padding is required (600/16 is not an integer).
 
 **Open issue:** None.
+
+## 2026-12-23 — Phase 5 follow-up: crop size options (user decision)
+The 96×96 default came from the CPU plan. With GPU training it is no longer a constraint, so the crop size becomes an
+experiment: 128 / 256 / 384 crops and full images will be compared on val in Phase 6 (equal pixel budget), and the winner is the main v2 model.
+- `PairedCropDataset(crop_size="full")`: whole 400×600 images; augmentation limited to flips and 180° rotation
+  (a 90° rotation would change the shape and break batching). Default crop size is now 256.
+- Checks re-run: same-image test PASS for crops (21 750) and for full images (1740, all of shape 3×400×600);
+  shift test with 256 crops: best at (0, 0) in 188/200 (larger crops contain more edges, so the test is more reliable than with 96).

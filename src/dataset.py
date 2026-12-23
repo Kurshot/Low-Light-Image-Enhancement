@@ -4,15 +4,20 @@ v2 learns from (low, high) pairs: the network sees the dark image and is
 trained to reproduce its bright counterpart. Two datasets are provided:
 
 PairedCropDataset (training)
-  - Returns small random crops (default 96x96) instead of full 600x400 images.
-    This keeps each training step cheap and turns 435 photos into an almost
-    unlimited number of different training samples.
+  - Returns random crops (crop_size x crop_size) instead of full 600x400 images.
+    Random positions turn 435 photos into an almost unlimited number of
+    different training samples. crop_size="full" returns the whole image
+    instead (no cropping); which option trains best is decided on val.
+    The default (256) is only a starting point.
   - The SAME crop window and the SAME augmentation are applied to low and high.
     If the two crops were not aligned, the network would be asked to map one
     piece of the scene onto a different piece, and it would learn nonsense.
   - Augmentation: random horizontal flip, vertical flip and 90-degree rotation
     (together: the 8 symmetries of a square). Light does not care about the
     orientation of the scene, so these are 'free' extra training examples.
+    With crop_size="full", only flips and 180-degree rotation are used: a
+    90-degree rotation would turn a 400x600 image into 600x400, and images of
+    different shapes cannot be stacked into one batch.
 
 FullImageDataset (validation)
   - Returns whole images, no cropping and no augmentation, so validation is
@@ -82,17 +87,19 @@ class PairedCropDataset(Dataset):
     equally often but each time at different random positions.
     """
 
-    def __init__(self, data_root, splits_path, split="train", crop_size=96, crops_per_image=8, augment=True,
+    def __init__(self, data_root, splits_path, split="train", crop_size=256, crops_per_image=8, augment=True,
                  pairs=None):
         if pairs is None:
             pairs = load_split_uint8(data_root, splits_path, split)
         self.names, self.lows, self.highs = pairs
-        self.crop_size = int(crop_size)
+        self.full = crop_size == "full"
+        self.crop_size = None if self.full else int(crop_size)
         self.crops_per_image = int(crops_per_image)
         self.augment = augment
-        h, w = self.lows[0].shape[:2]
-        if self.crop_size > min(h, w):
-            raise ValueError(f"crop_size {self.crop_size} is larger than the images ({h}x{w})")
+        if not self.full:
+            h, w = self.lows[0].shape[:2]
+            if self.crop_size > min(h, w):
+                raise ValueError(f"crop_size {self.crop_size} is larger than the images ({h}x{w})")
 
     def __len__(self):
         return len(self.names) * self.crops_per_image
@@ -100,15 +107,19 @@ class PairedCropDataset(Dataset):
     def __getitem__(self, idx):
         i = idx % len(self.names)
         low, high = self.lows[i], self.highs[i]
-        h, w = low.shape[:2]
-        c = self.crop_size
-        # One random window, used for BOTH images -> the crops show the same scene region.
-        y = int(torch.randint(0, h - c + 1, (1,)))
-        x = int(torch.randint(0, w - c + 1, (1,)))
-        low_t = to_tensor(low[y:y + c, x:x + c])
-        high_t = to_tensor(high[y:y + c, x:x + c])
+        if self.full:
+            low_t, high_t = to_tensor(low), to_tensor(high)
+        else:
+            h, w = low.shape[:2]
+            c = self.crop_size
+            # One random window, used for BOTH images -> the crops show the same scene region.
+            y = int(torch.randint(0, h - c + 1, (1,)))
+            x = int(torch.randint(0, w - c + 1, (1,)))
+            low_t = to_tensor(low[y:y + c, x:x + c])
+            high_t = to_tensor(high[y:y + c, x:x + c])
         if self.augment:
-            k_rot = int(torch.randint(0, 4, (1,)))
+            # full images: rotation only by 0 or 180 degrees, so the shape stays 400x600
+            k_rot = 2 * int(torch.randint(0, 2, (1,))) if self.full else int(torch.randint(0, 4, (1,)))
             flip_h, flip_v = (torch.rand(2) < 0.5).tolist()
             low_t, high_t = augment_pair(low_t, high_t, k_rot, flip_h, flip_v)
         return low_t, high_t
