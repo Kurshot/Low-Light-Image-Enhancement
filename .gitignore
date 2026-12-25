@@ -14,3 +14,7 @@ results/**/*.jpg
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# Kaggle kernel build output and downloaded kernel outputs
+kaggle_kernel/
+kaggle_outputs/

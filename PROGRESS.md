@@ -280,3 +280,32 @@ experiment: 128 / 256 / 384 crops and full images will be compared on val in Pha
   (a 90° rotation would change the shape and break batching). Default crop size is now 256.
 - Checks re-run: same-image test PASS for crops (21 750) and for full images (1740, all of shape 3×400×600);
   shift test with 256 crops: best at (0, 0) in 188/200 (larger crops contain more edges, so the test is more reliable than with 96).
+
+## 2026-12-25 — Phase 6 (part 1): model, loss, training script, sanity check, Kaggle smoke run
+**Code**
+- `src/methods/v2_unet.py`: U-Net, depth 3 (32/64/128/256 channels), LeakyReLU, no normalization, global-context branch
+  (bottleneck features averaged over the whole image → 2-layer MLP → added to every position), sigmoid output.
+  **2,057,251 parameters.** Reflect-pads to a multiple of 8. `enhance(image, cfg)` follows the common interface (checked with the
+  evaluation loop's output validation); CPU inference ≈ 1.3 s per 400×600 image on the laptop (v1: ~36 ms).
+- `src/losses.py`: L = L1 + λ(1 − SSIM), λ = 0.5 by default; the PyTorch SSIM matches `src/metrics.py` (0.9454 vs. 0.9454 on a test pair).
+- `src/train_v2.py` + `configs/v2.yaml`: Adam (lr 2e-4), mixed precision on GPU, validation on the 50 full val images every epoch,
+  best checkpoint by val loss, early stopping (patience 10), optional time limit. Equal pixel budget across crop sizes:
+  crops per image = round(4 · 400·600 / crop²), batch ≈ 1 M pixels (crop 256: 15 crops/image, batch 15; full: 4 / 4) → 435 steps per epoch for both.
+- `scripts/kaggle_build_kernel.py`: packs src/, configs/v2.yaml, data/splits.json and the sanity script into one Kaggle script
+  (no GitHub token needed); runs on the private dataset `kursatsn/lol-v1-our485` (train+val only).
+  Fix: Kaggle unpacked the archive without the top-level `our485/` folder (first two runs failed with "our485/ not found");
+  the runner now finds the folder containing `low/` and `high/` and links it as `our485/`.
+
+**Sanity check (overfit 8 fixed 128×128 crops, 2000 steps, Kaggle T4)** → `results/v2_runs/sanity_overfit_log.csv`
+- PSNR 6.6 dB (input) → 32.7 dB, L1 0.200 → 0.013, SSIM 0.52 → 0.95, still improving (one transient spike at step 1000).
+  Far above anything reachable on val → model, loss and optimizer work. 0.055 s/step on GPU (CPU: ~1.1 s/step).
+  (The earlier local CPU run reached 28.8 dB after 600 steps; its log was overwritten.)
+
+**Smoke runs (Kaggle, Tesla T4; only one of the two GPUs is used)** → `results/v2_runs/smoke*_{log.csv,summary.json}`
+| run | epochs | best val PSNR | val SSIM (torch) | s/epoch |
+|---|---|---|---|---|
+| crop 256 | 3 | 19.22 | 0.806 | ~72 |
+| full images | 2 | 18.16 | 0.773 | ~72 |
+- After only 3 epochs (~4 min) the 256-crop model is already at the level of v1 on val (v1_fixed_blotch: 19.18 / 0.783; note: torch SSIM uses
+  'valid' windows, final numbers will come from `evaluate.py`).
+- Equal pixel budget → equal epoch time (~72 s) for crop and full runs, as intended.

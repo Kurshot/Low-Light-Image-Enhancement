@@ -1,0 +1,34 @@
+# v2 (compact U-Net) — training configuration, read by src/train_v2.py.
+# Any value can be overridden on the command line, e.g.  --set train.crop_size=128
+
+data:
+  root: data/LOL                 # folder that contains our485/ (on Kaggle the runner passes the mounted path)
+  splits: data/splits.json
+
+model:
+  base_channels: 32              # channels at the first level (doubles at every level)
+  depth: 3                       # number of down-sampling steps (3 -> 32, 64, 128, 256 channels; ~2.06 M params)
+  global_context: true           # whole-image summary vector added at the bottleneck
+
+train:
+  crop_size: 256                 # 128 / 256 / 384 or "full" (whole 400x600 images); compared on val
+  passes_per_epoch: 4            # equal pixel budget: every epoch shows ~4x the pixels of each training image,
+                                 # whatever the crop size (crops_per_image = round(4 * 400*600 / crop^2), "full": 4)
+  batch_pixels: 1000000          # pixels per batch (~equal for every crop size): full -> 4 images, 256 -> 15 crops
+  lambda_ssim: 0.5               # L = L1 + lambda * (1 - SSIM)
+  lr: 0.0002                     # Adam learning rate
+  max_epochs: 300
+  patience: 10                   # early stopping: stop after this many epochs without a better val loss
+  max_minutes: 0                 # wall-clock limit (0 = none); the best checkpoint is kept either way
+  seed: 0
+  num_workers: 2
+  amp: true                      # mixed precision (only used on a CUDA GPU)
+
+output:
+  checkpoint_dir: checkpoints
+  log_dir: results/v2_runs
+
+# Used by the common interface (scripts/evaluate.py --method v2) once a model is trained.
+v2:
+  checkpoint: checkpoints/v2_main.pt
+  device: cpu
