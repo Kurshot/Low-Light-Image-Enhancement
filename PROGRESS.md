@@ -343,3 +343,13 @@ Scores below: 50 val images, computed locally with `src/evaluation.py` (same cod
 - v2 has lower PSNR than v1_fixed_blotch on 547, 748, 1, 22 and 493; largest loss 547 (14.91 vs. 21.48 dB).
 - Test is about 1.6 dB below val, as expected: 15 different images, and the checkpoint and crop size were selected on val.
 - Full-size sheets (input / v1-CB / v2 / reference): `results/v2_crop384/compare_test/` and `compare_val/`.
+
+## 2026-12-30 — Finding: LOL scenes repeat between training and test
+While preparing the v2 slides we compared the 15 test references with our 435 training references (ORB feature matching + RANSAC, then checked by eye).
+- **13 of 15 test images have a training photo of the same scene** (e.g. test 780 ↔ train 779, 547 ↔ 546, 55 ↔ 53/54/56). Exceptions: 179 and 748.
+- This comes from the official LOL v1 split. It can favour v2 (it may have learned the colours of these scenes); v1 learns no scenes.
+  On the two unseen scenes v2 − v1-CB is +4.59 dB (179) and −2.47 dB (748): too few images for a conclusion.
+- Our random train/val split probably has the same property (not measured).
+- The presentation states this on the slide "Two reasons to read the v2 scores with care". The test scores are unchanged.
+
+**Open issue:** how much of the v2 gain remains on new scenes is unknown; a scene-disjoint test would answer it.
