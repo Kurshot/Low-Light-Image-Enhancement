@@ -1,0 +1,26 @@
+<section id="gamma">
+<h2>Each image gets its own brightening curve</h2>
+<div style="width:720px;display:flex;flex-direction:column;gap:36px">
+<p>The exponent γ is chosen so that the mean lightness μ of the image lands on a target t.</p>
+<p class="formula">γ = log t / log μ</p>
+<p>A darker image gets a smaller γ and a stronger lift. Dark pixels rise much more than bright ones.</p>
+<p class="soft">In the example, both images reach the same mean target of 0.45, from very different starting points.</p>
+</div>
+<div style="position:absolute;left:952px;top:228px;width:840px;height:660px">
+<svg width="840" height="660" viewBox="0 0 840 660" style="position:absolute;left:0px;top:0px" aria-label="Two gamma curves. The curve for mean 0.05 rises faster than the one for mean 0.15, and both pass through 0.45 at their own mean.">
+<path d="M80 20 V560 H720" fill="none" stroke="#1B212C" stroke-width="3"/>
+<path d="M80 560 L720 20" stroke="#A3A9B3" stroke-width="3" stroke-dasharray="10 10"/>
+<path d="M80 317 H720" stroke="#535B68" stroke-width="2" stroke-dasharray="4 8"/>
+<path d="M80.0 560.0 L81.6 450.6 L83.2 428.5 L84.8 413.4 L86.4 401.8 L88.0 392.1 L89.6 383.7 L91.2 376.3 L92.8 369.7 L94.4 363.6 L96.0 358.0 L97.6 352.8 L99.2 347.9 L100.8 343.4 L102.4 339.0 L104.0 334.9 L105.6 331.0 L107.2 327.3 L108.8 323.7 L110.4 320.3 L118.4 304.9 L131.2 284.6 L144.0 267.7 L156.8 253.1 L169.6 240.3 L182.4 228.7 L195.2 218.1 L208.0 208.4 L220.8 199.3 L233.6 190.9 L246.4 182.9 L259.2 175.4 L272.0 168.2 L284.8 161.4 L297.6 154.9 L310.4 148.7 L323.2 142.8 L336.0 137.0 L348.8 131.5 L361.6 126.1 L374.4 121.0 L387.2 116.0 L400.0 111.1 L412.8 106.4 L425.6 101.8 L438.4 97.3 L451.2 93.0 L464.0 88.7 L476.8 84.6 L489.6 80.6 L502.4 76.6 L515.2 72.8 L528.0 69.0 L540.8 65.3 L553.6 61.6 L566.4 58.1 L579.2 54.6 L592.0 51.2 L604.8 47.8 L617.6 44.5 L630.4 41.3 L643.2 38.1 L656.0 35.0 L668.8 31.9 L681.6 28.8 L694.4 25.8 L707.2 22.9 L720.0 20.0" fill="none" stroke="#C27A0A" stroke-width="6"/>
+<path d="M80.0 560.0 L81.6 516.6 L83.2 501.9 L84.8 491.1 L86.4 482.3 L88.0 474.6 L89.6 467.8 L91.2 461.6 L92.8 455.9 L94.4 450.6 L96.0 445.7 L97.6 441.0 L99.2 436.6 L100.8 432.3 L102.4 428.3 L104.0 424.4 L105.6 420.7 L107.2 417.1 L108.8 413.6 L110.4 410.2 L118.4 394.8 L131.2 373.5 L144.0 355.1 L156.8 338.8 L169.6 324.0 L182.4 310.3 L195.2 297.6 L208.0 285.7 L220.8 274.5 L233.6 263.8 L246.4 253.7 L259.2 244.0 L272.0 234.7 L284.8 225.7 L297.6 217.1 L310.4 208.7 L323.2 200.6 L336.0 192.8 L348.8 185.2 L361.6 177.8 L374.4 170.6 L387.2 163.5 L400.0 156.6 L412.8 149.9 L425.6 143.4 L438.4 136.9 L451.2 130.6 L464.0 124.5 L476.8 118.4 L489.6 112.5 L502.4 106.6 L515.2 100.9 L528.0 95.3 L540.8 89.7 L553.6 84.3 L566.4 78.9 L579.2 73.6 L592.0 68.4 L604.8 63.3 L617.6 58.2 L630.4 53.2 L643.2 48.3 L656.0 43.4 L668.8 38.6 L681.6 33.9 L694.4 29.2 L707.2 24.6 L720.0 20.0" fill="none" stroke="#1F5FA8" stroke-width="6"/>
+<circle cx="112.0" cy="317" r="10" fill="#C27A0A"/><circle cx="176.0" cy="317" r="10" fill="#1F5FA8"/>
+</svg>
+<p class="cap" style="position:absolute;left:190px;top:64px;width:260px;margin:0;color:#8A5200;font-weight:600">μ = 0.05, γ = 0.27</p>
+<p class="cap" style="position:absolute;left:530px;top:236px;width:260px;margin:0;color:#1F5FA8;font-weight:600">μ = 0.15, γ = 0.42</p>
+<p class="cap" style="position:absolute;left:560px;top:326px;width:180px;margin:0">target t = 0.45</p>
+<p class="cap" style="position:absolute;left:350px;top:400px;width:220px;margin:0">γ = 1, no change</p>
+<p class="cap" style="position:absolute;left:280px;top:576px;width:300px;margin:0;text-align:center">Input lightness</p>
+<p class="cap" style="position:absolute;left:-56px;top:274px;width:200px;margin:0;text-align:center;transform:rotate(-90deg)">Output lightness</p>
+</div>
+<aside>If one fixed curve is used for every photo, some stay too dark and others become too bright. We compute the mean lightness of each image and solve for the exponent that moves this mean to the target. The two curves are examples: the orange one belongs to a darker photo, so it is steeper near black. The exponent is limited to the range 0.05 to 1. In the validation search, this adaptive exponent beat a single fixed exponent every time.</aside>
+</section>

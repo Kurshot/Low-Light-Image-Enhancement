@@ -1,0 +1,53 @@
+run crop256 | device cuda (amp True) | params 2,057,251
+crop 256 | crops/image 15 | batch 15 | steps/epoch 435 | pixels/epoch 428 M | train images 435 | val images 50
+epoch   1 | train 0.2746 | val loss 0.2173 PSNR 18.55 SSIM 0.7811 | 81.6s  *
+epoch   2 | train 0.2166 | val loss 0.2312 PSNR 17.98 SSIM 0.7784 | 71.4s
+epoch   3 | train 0.2075 | val loss 0.1987 PSNR 19.13 SSIM 0.8044 | 72.0s  *
+epoch   4 | train 0.2003 | val loss 0.2064 PSNR 19.36 SSIM 0.7991 | 71.9s
+epoch   5 | train 0.1925 | val loss 0.1945 PSNR 19.65 SSIM 0.8118 | 71.9s  *
+epoch   6 | train 0.1890 | val loss 0.1858 PSNR 20.16 SSIM 0.8195 | 72.0s  *
+epoch   7 | train 0.1859 | val loss 0.1788 PSNR 20.41 SSIM 0.8254 | 71.6s  *
+epoch   8 | train 0.1837 | val loss 0.1777 PSNR 20.50 SSIM 0.8279 | 71.8s  *
+epoch   9 | train 0.1796 | val loss 0.1860 PSNR 19.98 SSIM 0.8219 | 71.8s
+epoch  10 | train 0.1774 | val loss 0.1742 PSNR 20.45 SSIM 0.8325 | 71.7s  *
+epoch  11 | train 0.1749 | val loss 0.1753 PSNR 20.19 SSIM 0.8332 | 71.8s
+epoch  12 | train 0.1718 | val loss 0.1759 PSNR 20.35 SSIM 0.8344 | 71.9s
+epoch  13 | train 0.1704 | val loss 0.1687 PSNR 20.60 SSIM 0.8415 | 72.2s  *
+epoch  14 | train 0.1683 | val loss 0.1724 PSNR 20.26 SSIM 0.8402 | 72.0s
+epoch  15 | train 0.1643 | val loss 0.1699 PSNR 20.48 SSIM 0.8430 | 71.9s
+epoch  16 | train 0.1638 | val loss 0.1647 PSNR 20.71 SSIM 0.8461 | 71.9s  *
+epoch  17 | train 0.1627 | val loss 0.1608 PSNR 20.96 SSIM 0.8475 | 71.9s  *
+epoch  18 | train 0.1612 | val loss 0.1647 PSNR 20.61 SSIM 0.8483 | 72.3s
+epoch  19 | train 0.1584 | val loss 0.1605 PSNR 21.04 SSIM 0.8511 | 72.2s  *
+epoch  20 | train 0.1563 | val loss 0.1759 PSNR 20.42 SSIM 0.8411 | 72.1s
+epoch  21 | train 0.1563 | val loss 0.1589 PSNR 21.06 SSIM 0.8531 | 72.5s  *
+epoch  22 | train 0.1539 | val loss 0.1539 PSNR 21.23 SSIM 0.8557 | 72.0s  *
+epoch  23 | train 0.1520 | val loss 0.1550 PSNR 21.11 SSIM 0.8551 | 71.8s
+epoch  24 | train 0.1506 | val loss 0.1559 PSNR 21.09 SSIM 0.8571 | 71.5s
+epoch  25 | train 0.1475 | val loss 0.1634 PSNR 20.86 SSIM 0.8534 | 71.6s
+epoch  26 | train 0.1481 | val loss 0.1568 PSNR 21.15 SSIM 0.8572 | 71.8s
+epoch  27 | train 0.1457 | val loss 0.1595 PSNR 21.15 SSIM 0.8527 | 72.2s
+epoch  28 | train 0.1444 | val loss 0.1550 PSNR 21.47 SSIM 0.8562 | 72.1s
+epoch  29 | train 0.1444 | val loss 0.1619 PSNR 21.01 SSIM 0.8530 | 71.7s
+epoch  30 | train 0.1420 | val loss 0.1575 PSNR 21.19 SSIM 0.8577 | 71.5s
+epoch  31 | train 0.1400 | val loss 0.1649 PSNR 20.77 SSIM 0.8553 | 71.7s
+epoch  32 | train 0.1389 | val loss 0.1516 PSNR 21.57 SSIM 0.8615 | 72.2s  *
+epoch  33 | train 0.1380 | val loss 0.1587 PSNR 21.14 SSIM 0.8583 | 71.9s
+epoch  34 | train 0.1361 | val loss 0.1590 PSNR 21.16 SSIM 0.8574 | 72.3s
+epoch  35 | train 0.1351 | val loss 0.1527 PSNR 21.39 SSIM 0.8625 | 72.3s
+epoch  36 | train 0.1342 | val loss 0.1492 PSNR 21.89 SSIM 0.8637 | 71.8s  *
+epoch  37 | train 0.1330 | val loss 0.1559 PSNR 21.45 SSIM 0.8590 | 71.8s
+epoch  38 | train 0.1299 | val loss 0.1533 PSNR 21.83 SSIM 0.8616 | 72.0s
+epoch  39 | train 0.1294 | val loss 0.1603 PSNR 21.17 SSIM 0.8575 | 72.3s
+epoch  40 | train 0.1277 | val loss 0.1474 PSNR 21.97 SSIM 0.8620 | 72.0s  *
+epoch  41 | train 0.1271 | val loss 0.1539 PSNR 21.69 SSIM 0.8613 | 71.9s
+epoch  42 | train 0.1269 | val loss 0.1512 PSNR 21.53 SSIM 0.8643 | 71.6s
+epoch  43 | train 0.1252 | val loss 0.1512 PSNR 21.84 SSIM 0.8626 | 72.2s
+epoch  44 | train 0.1237 | val loss 0.1483 PSNR 21.99 SSIM 0.8630 | 72.4s
+epoch  45 | train 0.1220 | val loss 0.1678 PSNR 20.82 SSIM 0.8556 | 72.2s
+epoch  46 | train 0.1209 | val loss 0.1505 PSNR 21.71 SSIM 0.8641 | 72.0s
+epoch  47 | train 0.1198 | val loss 0.1506 PSNR 21.81 SSIM 0.8619 | 71.8s
+epoch  48 | train 0.1194 | val loss 0.1530 PSNR 21.78 SSIM 0.8621 | 71.7s
+epoch  49 | train 0.1191 | val loss 0.1640 PSNR 21.22 SSIM 0.8556 | 72.2s
+epoch  50 | train 0.1181 | val loss 0.1582 PSNR 21.25 SSIM 0.8605 | 72.0s
+done: early stopping (no improvement for 10 epochs); best epoch 40, val PSNR 21.97 -> /kaggle/working/checkpoints/v2_crop256.pt

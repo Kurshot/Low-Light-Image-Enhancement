@@ -1,0 +1,62 @@
+run full | device cuda (amp True) | params 2,057,251
+crop full | crops/image 4 | batch 4 | steps/epoch 435 | pixels/epoch 418 M | train images 435 | val images 50
+epoch   1 | train 0.2804 | val loss 0.2754 PSNR 17.19 SSIM 0.7246 | 74.9s  *
+epoch   2 | train 0.2259 | val loss 0.2353 PSNR 17.94 SSIM 0.7721 | 71.0s  *
+epoch   3 | train 0.2131 | val loss 0.2036 PSNR 18.91 SSIM 0.7929 | 70.8s  *
+epoch   4 | train 0.2031 | val loss 0.2047 PSNR 18.85 SSIM 0.7986 | 70.4s
+epoch   5 | train 0.1978 | val loss 0.2008 PSNR 19.05 SSIM 0.8013 | 70.4s  *
+epoch   6 | train 0.1925 | val loss 0.1937 PSNR 19.56 SSIM 0.8068 | 70.5s  *
+epoch   7 | train 0.1865 | val loss 0.1838 PSNR 20.13 SSIM 0.8170 | 70.5s  *
+epoch   8 | train 0.1816 | val loss 0.1766 PSNR 20.58 SSIM 0.8203 | 70.4s  *
+epoch   9 | train 0.1770 | val loss 0.1827 PSNR 20.28 SSIM 0.8162 | 70.9s
+epoch  10 | train 0.1750 | val loss 0.2011 PSNR 19.26 SSIM 0.8091 | 70.7s
+epoch  11 | train 0.1742 | val loss 0.1769 PSNR 20.57 SSIM 0.8248 | 70.8s
+epoch  12 | train 0.1714 | val loss 0.1751 PSNR 20.33 SSIM 0.8272 | 70.8s  *
+epoch  13 | train 0.1680 | val loss 0.1732 PSNR 20.74 SSIM 0.8266 | 70.8s  *
+epoch  14 | train 0.1689 | val loss 0.1732 PSNR 20.44 SSIM 0.8294 | 70.7s
+epoch  15 | train 0.1642 | val loss 0.1695 PSNR 20.75 SSIM 0.8331 | 70.5s  *
+epoch  16 | train 0.1631 | val loss 0.1643 PSNR 20.87 SSIM 0.8381 | 70.6s  *
+epoch  17 | train 0.1632 | val loss 0.1754 PSNR 20.33 SSIM 0.8331 | 70.8s
+epoch  18 | train 0.1602 | val loss 0.1688 PSNR 20.88 SSIM 0.8363 | 70.8s
+epoch  19 | train 0.1587 | val loss 0.1651 PSNR 20.60 SSIM 0.8436 | 70.5s
+epoch  20 | train 0.1564 | val loss 0.1626 PSNR 20.98 SSIM 0.8445 | 70.1s  *
+epoch  21 | train 0.1557 | val loss 0.1640 PSNR 20.90 SSIM 0.8421 | 69.8s
+epoch  22 | train 0.1545 | val loss 0.1646 PSNR 20.88 SSIM 0.8453 | 69.8s
+epoch  23 | train 0.1533 | val loss 0.1621 PSNR 20.94 SSIM 0.8473 | 70.1s  *
+epoch  24 | train 0.1529 | val loss 0.1589 PSNR 21.18 SSIM 0.8496 | 69.9s  *
+epoch  25 | train 0.1495 | val loss 0.1681 PSNR 20.77 SSIM 0.8430 | 70.2s
+epoch  26 | train 0.1507 | val loss 0.1598 PSNR 21.01 SSIM 0.8494 | 70.4s
+epoch  27 | train 0.1500 | val loss 0.1693 PSNR 20.67 SSIM 0.8432 | 70.5s
+epoch  28 | train 0.1473 | val loss 0.1573 PSNR 21.15 SSIM 0.8493 | 70.4s  *
+epoch  29 | train 0.1470 | val loss 0.1538 PSNR 21.53 SSIM 0.8537 | 70.2s  *
+epoch  30 | train 0.1440 | val loss 0.1572 PSNR 21.33 SSIM 0.8535 | 70.6s
+epoch  31 | train 0.1432 | val loss 0.1617 PSNR 21.04 SSIM 0.8505 | 70.8s
+epoch  32 | train 0.1414 | val loss 0.1626 PSNR 21.15 SSIM 0.8488 | 70.3s
+epoch  33 | train 0.1412 | val loss 0.1553 PSNR 21.35 SSIM 0.8546 | 70.2s
+epoch  34 | train 0.1373 | val loss 0.1592 PSNR 21.25 SSIM 0.8527 | 70.3s
+epoch  35 | train 0.1371 | val loss 0.1541 PSNR 21.41 SSIM 0.8562 | 70.3s
+epoch  36 | train 0.1359 | val loss 0.1641 PSNR 20.79 SSIM 0.8501 | 70.2s
+epoch  37 | train 0.1354 | val loss 0.1568 PSNR 21.29 SSIM 0.8545 | 70.2s
+epoch  38 | train 0.1332 | val loss 0.1537 PSNR 21.24 SSIM 0.8578 | 70.2s  *
+epoch  39 | train 0.1313 | val loss 0.1562 PSNR 21.13 SSIM 0.8567 | 70.2s
+epoch  40 | train 0.1305 | val loss 0.1499 PSNR 21.66 SSIM 0.8593 | 70.3s  *
+epoch  41 | train 0.1295 | val loss 0.1501 PSNR 21.79 SSIM 0.8585 | 70.5s
+epoch  42 | train 0.1280 | val loss 0.1527 PSNR 21.57 SSIM 0.8589 | 70.7s
+epoch  43 | train 0.1276 | val loss 0.1496 PSNR 21.99 SSIM 0.8585 | 69.9s  *
+epoch  44 | train 0.1260 | val loss 0.1659 PSNR 20.77 SSIM 0.8508 | 70.0s
+epoch  45 | train 0.1249 | val loss 0.1528 PSNR 21.64 SSIM 0.8596 | 70.2s
+epoch  46 | train 0.1253 | val loss 0.1473 PSNR 22.01 SSIM 0.8631 | 70.5s  *
+epoch  47 | train 0.1231 | val loss 0.1541 PSNR 21.67 SSIM 0.8587 | 70.5s
+epoch  48 | train 0.1197 | val loss 0.1553 PSNR 21.59 SSIM 0.8586 | 70.3s
+epoch  49 | train 0.1209 | val loss 0.1464 PSNR 22.04 SSIM 0.8627 | 70.2s  *
+epoch  50 | train 0.1209 | val loss 0.1524 PSNR 21.64 SSIM 0.8607 | 70.3s
+epoch  51 | train 0.1180 | val loss 0.1579 PSNR 21.37 SSIM 0.8546 | 70.4s
+epoch  52 | train 0.1182 | val loss 0.1533 PSNR 21.75 SSIM 0.8601 | 70.5s
+epoch  53 | train 0.1171 | val loss 0.1517 PSNR 21.77 SSIM 0.8614 | 70.4s
+epoch  54 | train 0.1154 | val loss 0.1590 PSNR 21.26 SSIM 0.8562 | 70.4s
+epoch  55 | train 0.1150 | val loss 0.1510 PSNR 21.86 SSIM 0.8616 | 70.3s
+epoch  56 | train 0.1175 | val loss 0.1561 PSNR 21.29 SSIM 0.8601 | 70.3s
+epoch  57 | train 0.1149 | val loss 0.1473 PSNR 21.96 SSIM 0.8650 | 70.3s
+epoch  58 | train 0.1110 | val loss 0.1485 PSNR 21.96 SSIM 0.8635 | 70.3s
+epoch  59 | train 0.1120 | val loss 0.1514 PSNR 21.85 SSIM 0.8621 | 70.3s
+done: early stopping (no improvement for 10 epochs); best epoch 49, val PSNR 22.04 -> /kaggle/working/checkpoints/v2_full.pt

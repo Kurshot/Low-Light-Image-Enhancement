@@ -1,0 +1,75 @@
+[{"stream_name":"stdout","time":1.9638805929999998,"data":"training images found in /kaggle/input/datasets/kursatsn/lol-v1-our485 (485 low images)\n"}
+,{"stream_name":"stdout","time":1.9963387259999998,"data":"Fri Dec 25 12:11:50 2026       \n"}
+,{"stream_name":"stdout","time":1.996373791,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.996378649,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":1.996396691,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.996401643,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":1.996405895,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":1.996409603,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":1.996414278,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":2.05616429,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":2.056189482,"data":"| N/A   47C    P8             11W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":2.056195034,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":2.056200138,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":2.056205328,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":2.056210541,"data":"| N/A   52C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":2.056215722,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":2.056221212,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":2.056927855,"data":"\n"}
+,{"stream_name":"stdout","time":2.056944112,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":2.056948892,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":2.056954123,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":2.056959348,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":2.056964589,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":2.058488148,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":2.058503278,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":2.389930837,"data":"\n"}
+,{"stream_name":"stdout","time":2.389960676,"data":"=== sanity check: overfit 8 fixed crops\n"}
+,{"stream_name":"stdout","time":493.315647007,"data":"2,057,251 params | 8 fixed 128x128 crops | 2000 steps (cuda), lr 0.0005\n"}
+,{"stream_name":"stdout","time":493.559876798,"data":"input vs target PSNR (no model): 6.57 dB\n"}
+,{"stream_name":"stdout","time":499.186315614,"data":"step    1 | loss 0.4381 | L1 0.1998 | SSIM 0.5234 | PSNR 12.54 dB | 6s\n"}
+,{"stream_name":"stdout","time":504.164491043,"data":"step  100 | loss 0.1623 | L1 0.0660 | SSIM 0.8075 | PSNR 20.20 dB | 11s\n"}
+,{"stream_name":"stdout","time":509.11846098,"data":"step  200 | loss 0.1280 | L1 0.0511 | SSIM 0.8464 | PSNR 22.28 dB | 16s\n"}
+,{"stream_name":"stdout","time":514.101980399,"data":"step  300 | loss 0.1161 | L1 0.0480 | SSIM 0.8636 | PSNR 23.34 dB | 21s\n"}
+,{"stream_name":"stdout","time":519.106997024,"data":"step  400 | loss 0.0897 | L1 0.0305 | SSIM 0.8816 | PSNR 26.31 dB | 26s\n"}
+,{"stream_name":"stdout","time":524.149338273,"data":"step  500 | loss 0.0805 | L1 0.0263 | SSIM 0.8916 | PSNR 27.64 dB | 31s\n"}
+,{"stream_name":"stdout","time":529.214101027,"data":"step  600 | loss 0.0763 | L1 0.0248 | SSIM 0.8969 | PSNR 28.03 dB | 36s\n"}
+,{"stream_name":"stdout","time":534.312908005,"data":"step  700 | loss 0.0679 | L1 0.0211 | SSIM 0.9064 | PSNR 29.14 dB | 41s\n"}
+,{"stream_name":"stdout","time":539.460535393,"data":"step  800 | loss 0.0628 | L1 0.0188 | SSIM 0.9119 | PSNR 29.78 dB | 46s\n"}
+,{"stream_name":"stdout","time":544.642397239,"data":"step  900 | loss 0.0598 | L1 0.0180 | SSIM 0.9165 | PSNR 30.12 dB | 51s\n"}
+,{"stream_name":"stdout","time":549.855637151,"data":"step 1000 | loss 0.1133 | L1 0.0506 | SSIM 0.8746 | PSNR 22.33 dB | 56s\n"}
+,{"stream_name":"stdout","time":555.08869929,"data":"step 1100 | loss 0.0599 | L1 0.0179 | SSIM 0.9160 | PSNR 30.22 dB | 62s\n"}
+,{"stream_name":"stdout","time":560.350435117,"data":"step 1200 | loss 0.0539 | L1 0.0164 | SSIM 0.9249 | PSNR 30.89 dB | 67s\n"}
+,{"stream_name":"stdout","time":565.604093767,"data":"step 1300 | loss 0.0515 | L1 0.0159 | SSIM 0.9290 | PSNR 31.15 dB | 72s\n"}
+,{"stream_name":"stdout","time":570.860074183,"data":"step 1400 | loss 0.0484 | L1 0.0150 | SSIM 0.9333 | PSNR 31.47 dB | 77s\n"}
+,{"stream_name":"stdout","time":576.119954619,"data":"step 1500 | loss 0.0467 | L1 0.0148 | SSIM 0.9361 | PSNR 31.67 dB | 83s\n"}
+,{"stream_name":"stdout","time":581.40087163,"data":"step 1600 | loss 0.0440 | L1 0.0135 | SSIM 0.9390 | PSNR 32.14 dB | 88s\n"}
+,{"stream_name":"stdout","time":586.706762519,"data":"step 1700 | loss 0.0424 | L1 0.0133 | SSIM 0.9418 | PSNR 32.37 dB | 93s\n"}
+,{"stream_name":"stdout","time":592.025724292,"data":"step 1800 | loss 0.0424 | L1 0.0142 | SSIM 0.9437 | PSNR 32.29 dB | 98s\n"}
+,{"stream_name":"stdout","time":597.38342626,"data":"step 1900 | loss 0.0399 | L1 0.0131 | SSIM 0.9464 | PSNR 32.73 dB | 104s\n"}
+,{"stream_name":"stdout","time":602.791539939,"data":"step 2000 | loss 0.0393 | L1 0.0134 | SSIM 0.9482 | PSNR 32.70 dB | 109s\n"}
+,{"stream_name":"stdout","time":602.791586884,"data":"seconds per step (batch 8 x 128x128, cuda): 0.055\n"}
+,{"stream_name":"stdout","time":608.528766401,"data":"\n"}
+,{"stream_name":"stdout","time":608.528868689,"data":"=== run smoke256 ['train.crop_size=256', 'train.max_epochs=3']\n"}
+,{"stream_name":"stdout","time":670.764945901,"data":"run smoke256 | device cuda (amp True) | params 2,057,251\n"}
+,{"stream_name":"stdout","time":670.764981622,"data":"crop 256 | crops/image 15 | batch 15 | steps/epoch 435 | pixels/epoch 428 M | train images 435 | val images 50\n"}
+,{"stream_name":"stdout","time":744.517692415,"data":"epoch   1 | train 0.2752 | val loss 0.2160 PSNR 18.62 SSIM 0.7819 | 73.7s  *\n"}
+,{"stream_name":"stdout","time":815.006838592,"data":"epoch   2 | train 0.2170 | val loss 0.2230 PSNR 18.26 SSIM 0.7844 | 70.5s\n"}
+,{"stream_name":"stdout","time":886.760160545,"data":"epoch   3 | train 0.2077 | val loss 0.1963 PSNR 19.22 SSIM 0.8058 | 71.7s  *\n"}
+,{"stream_name":"stdout","time":886.761413693,"data":"done: max_epochs; best epoch 3, val PSNR 19.22 -\u003e /kaggle/working/checkpoints/v2_smoke256.pt\n"}
+,{"stream_name":"stdout","time":888.048408786,"data":"=== run smoke256 finished with code 0 in 4.7 min\n"}
+,{"stream_name":"stdout","time":888.048457013,"data":"\n"}
+,{"stream_name":"stdout","time":888.048462739,"data":"=== run smokefull ['train.crop_size=full', 'train.max_epochs=2']\n"}
+,{"stream_name":"stdout","time":899.062593038,"data":"run smokefull | device cuda (amp True) | params 2,057,251\n"}
+,{"stream_name":"stdout","time":899.062639541,"data":"crop full | crops/image 4 | batch 4 | steps/epoch 435 | pixels/epoch 418 M | train images 435 | val images 50\n"}
+,{"stream_name":"stdout","time":974.842696092,"data":"epoch   1 | train 0.2763 | val loss 0.2683 PSNR 16.89 SSIM 0.7373 | 75.8s  *\n"}
+,{"stream_name":"stdout","time":1044.320710441,"data":"epoch   2 | train 0.2270 | val loss 0.2323 PSNR 18.16 SSIM 0.7726 | 69.5s  *\n"}
+,{"stream_name":"stdout","time":1044.321637538,"data":"done: max_epochs; best epoch 2, val PSNR 18.16 -\u003e /kaggle/working/checkpoints/v2_smokefull.pt\n"}
+,{"stream_name":"stdout","time":1045.365886232,"data":"=== run smokefull finished with code 0 in 2.6 min\n"}
+,{"stream_name":"stderr","time":1047.697268405,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1047.697298084,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1048.000465957,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1048.000491715,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1048.913640002,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1050.029468585,"data":"[NbConvertApp] Writing 314237 bytes to __results__.html\n"}
+]

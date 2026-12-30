@@ -1,0 +1,16 @@
+<section id="v2crop">
+<h2>Training on 384-pixel crops worked best</h2>
+<div style="position:absolute;left:128px;top:236px;width:720px;height:480px"><img src="../img/tr10.jpg" alt="Training photo of plush toys with three square frames showing the crop sizes" style="width:720px;height:480px;object-fit:cover">
+<div style="position:absolute;left:130px;top:10px;width:461px;height:461px;box-sizing:border-box;border:5px solid #F2B33D"></div><div style="position:absolute;left:207px;top:87px;width:307px;height:307px;box-sizing:border-box;border:5px solid #FFFDF7"></div><div style="position:absolute;left:283px;top:163px;width:154px;height:154px;box-sizing:border-box;border:5px solid #1B212C"></div></div>
+<p class="cap" style="position:absolute;left:128px;top:732px;width:720px">Crop sizes on a 600 × 400 training photo: 128 (black), 256 (white), 384 (orange). Real crops are taken at random positions.</p>
+<div style="position:absolute;left:928px;top:236px;width:864px;display:grid;grid-template-columns:190px 500px 110px;column-gap:32px;row-gap:28px;align-items:center">
+<p class="cap">Crop size</p><p class="cap">PSNR (dB), 50 validation images</p><p class="cap">SSIM</p>
+<p class="v">128 × 128</p><div class="track"><div class="bar" style="width:322px"></div><p class="v">20.14</p></div><p class="v">0.822</p>
+<p class="v">256 × 256</p><div class="track"><div class="bar" style="width:352px"></div><p class="v">21.97</p></div><p class="v">0.862</p>
+<p class="v b">384 × 384</p><div class="track"><div class="bar on" style="width:369px"></div><p class="v b">23.08</p></div><p class="v b">0.871</p>
+<p class="v">Full image</p><div class="track"><div class="bar" style="width:353px"></div><p class="v">22.04</p></div><p class="v">0.863</p>
+</div>
+<div style="position:absolute;left:928px;top:590px;width:864px;display:flex;flex-direction:column;gap:8px"><h3>Why crops at all?</h3><p class="soft">435 photos are few. Random crops give the network a slightly different picture every time. A crop that is too small hides the scene.</p></div>
+<p style="position:absolute;left:128px;top:872px;width:1540px">Crops are used only for training. The finished network enhances the whole photo at full size.</p>
+<aside>During training we can show the network whole photos or random pieces of them. Small pieces give more variety, but the network cannot see the scene. Whole photos show everything, but with less variety. We did not guess, we tried four sizes with the same amount of pixels per epoch. The 384 crop won with 23.08 dB on the validation set. Two honest remarks: each size was trained only once, so the lead of about 1 dB over 256 and full images is likely but not certain. And the 128 run stopped early, after 15 epochs, so it may be under-trained. The winning run took about 65 minutes.</aside>
+</section>

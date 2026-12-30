@@ -1,0 +1,75 @@
+{
+  "v": 5,
+  "attachments": {},
+  "cover": "cover",
+  "createdOnFiles": {
+    "at": "2026-12-30T06:49:45Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "faces": {
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+    },
+    "space-grotesk": {
+      "family": "Space Grotesk",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+    }
+  },
+  "format": {
+    "shared": [
+      "project/deck.css"
+    ],
+    "v": 1
+  },
+  "lists": "css",
+  "order": [
+    "cover",
+    "problem",
+    "data",
+    "pipeline",
+    "gamma",
+    "variants",
+    "steps",
+    "colour",
+    "blotches",
+    "offset",
+    "results",
+    "ablation",
+    "examples",
+    "examples2",
+    "alltest",
+    "v2intro",
+    "v2crop",
+    "v2results",
+    "v2rand1",
+    "v2rand2",
+    "v2colour",
+    "conclusion",
+    "references"
+  ],
+  "sections": {
+    "s1": {
+      "description": "The problem, the data and how we measure",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "The pipeline and the two fixes",
+      "start": "pipeline"
+    },
+    "s3": {
+      "description": "Results, ablation and failure cases",
+      "start": "results"
+    },
+    "s4": {
+      "description": "Conclusions and references",
+      "start": "conclusion"
+    },
+    "s5": {
+      "description": "v2, a small neural network, compared with v1",
+      "start": "v2intro"
+    }
+  },
+  "title": "Low-light image enhancement: classical (v1) vs. U-Net (v2)"
+}

@@ -1,0 +1,5 @@
+run smokefull | device cuda (amp True) | params 2,057,251
+crop full | crops/image 4 | batch 4 | steps/epoch 435 | pixels/epoch 418 M | train images 435 | val images 50
+epoch   1 | train 0.2763 | val loss 0.2683 PSNR 16.89 SSIM 0.7373 | 75.8s  *
+epoch   2 | train 0.2270 | val loss 0.2323 PSNR 18.16 SSIM 0.7726 | 69.5s  *
+done: max_epochs; best epoch 2, val PSNR 18.16 -> /kaggle/working/checkpoints/v2_smokefull.pt

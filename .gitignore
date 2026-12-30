@@ -2,19 +2,10 @@
 venv/
 .venv/
 
-# Dataset and model weights (large files)
+# LOL dataset (third-party, ~330 MB; download it separately)
 data/LOL/
-checkpoints/
-
-# Result images are not tracked (CSV tables and logs are)
-results/**/*.png
-results/**/*.jpg
 
 # Python caches
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-
-# Kaggle kernel build output and downloaded kernel outputs
-kaggle_kernel/
-kaggle_outputs/

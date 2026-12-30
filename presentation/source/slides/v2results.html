@@ -1,0 +1,16 @@
+<section id="v2results">
+<h2>v2 gains about 3 dB over v1 on the test set</h2>
+<div class="bars" style="row-gap:26px">
+<p class="cap">Method</p><p class="cap">PSNR (dB), mean of 15 images</p><p class="cap">SSIM</p><p class="cap">ms per image</p>
+<p class="v">Gamma, tuned</p><div class="track"><div class="bar" style="width:557px"></div><p class="v">16.87</p></div><p class="v">0.635</p><p class="v">6</p>
+<p class="v">v1-C, colour fix</p><div class="track"><div class="bar on" style="width:617px"></div><p class="v">18.69</p></div><p class="v">0.772</p><p class="v">34</p>
+<p class="v">v1-CB, main v1</p><div class="track"><div class="bar on" style="width:613px"></div><p class="v">18.58</p></div><p class="v">0.760</p><p class="v">36</p>
+<p class="v b">v2, U-Net</p><div class="track"><div class="bar" style="width:710px;background:#1F5FA8"></div><p class="v b">21.53</p></div><p class="v b">0.832</p><p class="v b">655</p>
+</div>
+<div class="cols" style="margin-top:80px">
+<div class="card key"><p class="big">15 / 15</p><h3>Better SSIM than v1-CB</h3><p class="soft">Cleaner structure on every test image.</p></div>
+<div class="card key"><p class="big">10 / 15</p><h3>Better PSNR than v1-CB</h3><p class="soft">v1-CB still wins on five images.</p></div>
+<div class="card"><p class="big">18 ×</p><h3>Slower on a laptop CPU</h3><p class="soft">About 0.65 s per photo. It also needs training data and a GPU to train.</p></div>
+</div>
+<aside>The blue bar is the neural network. It reaches 21.53 dB and 0.832 SSIM. That is 2.94 dB more than v1-CB, our main classical method. The standard error of this difference is 1.2 dB because we have only 15 images, so the exact size of the gain is uncertain. SSIM improves on all 15 images, PSNR on 10 of them. The price is speed and effort: v2 is about 18 times slower on the same laptop processor, and it needs training pairs and a graphics card for training. As before, all settings were fixed before we ran the test set once.</aside>
+</section>

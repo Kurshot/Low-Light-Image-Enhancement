@@ -1,0 +1,18 @@
+<section id="results">
+<h2>All v1 variants beat every baseline on the test set</h2>
+<div class="bars">
+<p class="cap">Method</p><p class="cap">PSNR (dB), mean of 15 images</p><p class="cap">SSIM</p><p class="cap">ms per image</p>
+<p class="v">Unprocessed input</p><div class="track"><div class="bar" style="width:280px"></div><p class="v">7.77</p></div><p class="v">0.195</p><p class="v">0.4</p>
+<p class="v">Gamma, fixed</p><div class="track"><div class="bar" style="width:478px"></div><p class="v">13.28</p></div><p class="v">0.593</p><p class="v">6.9</p>
+<p class="v">CLAHE, tuned</p><div class="track"><div class="bar" style="width:557px"></div><p class="v">15.47</p></div><p class="v">0.456</p><p class="v">7.3</p>
+<p class="v">Gamma, tuned</p><div class="track"><div class="bar" style="width:607px"></div><p class="v">16.87</p></div><p class="v">0.635</p><p class="v">6.4</p>
+<p class="v">v1-Base, no fix</p><div class="track"><div class="bar on" style="width:650px"></div><p class="v">18.06</p></div><p class="v">0.765</p><p class="v">29.8</p>
+<p class="v">v1-C, colour fix</p><div class="track"><div class="bar on" style="width:673px"></div><p class="v">18.69</p></div><p class="v">0.772</p><p class="v">34.4</p>
+<p class="v b">v1-CB, both (main)</p><div class="track"><div class="bar on" style="width:669px"></div><p class="v b">18.58</p></div><p class="v b">0.760</p><p class="v b">35.8</p>
+</div>
+<div class="cols" style="margin-top:44px">
+<div class="cell"><h3>v1-CB is our main method</h3><p class="soft">We chose it before the test, for its smoother dark areas.&nbsp;</p></div>
+<div class="cell"><h3>Differences within v1 are too small to rank</h3><p class="soft">Scores vary by about 3.4 dB between images, and there are only 15 of them.</p></div>
+</div>
+<aside>Orange bars are our three variants. v1-Base has no fix, v1-C adds the chroma gain, and v1-CB adds both the chroma gain and the offset curve. Compared with the strongest baseline, tuned gamma, our variants gain 1.2 to 1.8 dB in PSNR and about 0.13 in SSIM. They take 30 to 36 milliseconds per image on a laptop processor, without a graphics card. We selected v1-CB before opening the test set, for visual quality and not for its score, and we report all three so the trade-off is visible. On the 50 validation images, which are not shown in this chart, v1-C had 19.93 dB and v1-CB had 19.18 dB. The standard error of the mean is about 0.9 dB, so the 0.11 dB between v1-C and v1-CB means nothing statistically.</aside>
+</section>

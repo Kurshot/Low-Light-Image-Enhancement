@@ -1,0 +1,16 @@
+<section id="ablation">
+<h2>The gamma curve does most of the work</h2>
+<div class="abl">
+<p class="cap">Change to v1-C (colour fix only)</p><p class="cap">PSNR lost (dB)</p><p class="cap">SSIM lost</p>
+<p>Without gamma curve</p><div class="track"><div class="bar on" style="width:479px"></div><p class="v">10.89</p></div><div class="track"><div class="bar on" style="width:334px"></div><p class="v">0.440</p></div>
+<p>Without CLAHE</p><div class="track"><div class="bar" style="width:118px"></div><p class="v">2.69</p></div><div class="track"><div class="bar" style="width:29px"></div><p class="v">0.038</p></div>
+<p>HSV instead of Lab</p><div class="track"><div class="bar" style="width:73px"></div><p class="v">1.67</p></div><div class="track"><div class="bar" style="width:46px"></div><p class="v">0.060</p></div>
+<p>Without chroma gain</p><div class="track"><div class="bar" style="width:27px"></div><p class="v">0.61</p></div><div class="track"><div class="bar" style="width:3px"></div><p class="v">0.001</p></div>
+<p>Without denoising</p><div class="track"><div class="bar" style="width:22px"></div><p class="v">0.50</p></div><div class="track"><div class="bar on" style="width:131px"></div><p class="v">0.173</p></div>
+</div>
+<div class="cols" style="margin-top:72px">
+<div class="cell"><h3>CLAHE mainly helps PSNR</h3><p class="soft">It corrects the overall tone and contrast after the curve.</p></div>
+<div class="cell"><h3>Denoising mainly helps SSIM</h3><p class="soft">Amplified noise breaks local structure, which SSIM measures.</p></div>
+</div>
+<aside>In an ablation study we remove one part at a time and measure how much the score drops. The numbers are averages over the 50 validation images, relative to v1-C, the version with only the colour fix. We use it as the starting point because it has the best validation score, 19.93 dB and 0.800. Longer bars mean the part matters more. Without the gamma curve the method collapses. Denoising hardly changes PSNR but matters a lot for SSIM. This shows why we report both metrics.</aside>
+</section>

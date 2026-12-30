@@ -1,0 +1,38 @@
+
+:root{--dark:#11151D;--light:#F5F2EA;--ink:#1B212C;--soft:#535B68;--pale:#B9C0CB;--amber:#F2B33D;--deep:#8A5200;--line:#D5D0C3;--grey:#A3A9B3}
+body{font-family:'Inter',Arial,sans-serif;font-size:30px;line-height:1.4}
+section{padding:112px 128px 128px;background:#F5F2EA;color:#1B212C;counter-increment:page}
+section::after{content:counter(page);position:absolute;right:128px;bottom:56px;font-size:24px;color:#535B68}
+.night{background:#11151D;color:#F5F2EA}
+.night::after{color:#B9C0CB}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0}
+h1{font-size:80px;line-height:1.08;font-weight:600}
+h2{font-size:56px;line-height:1.12;font-weight:600;margin-bottom:40px}
+h3{font-size:34px;line-height:1.25;font-weight:600}
+p{margin:0;font-size:30px;line-height:1.4}
+.soft{color:#535B68}
+.night .soft{color:#B9C0CB}
+.cap{font-size:24px;line-height:1.35;color:#535B68}
+.night .cap{color:#B9C0CB}
+.hot{font-size:24px;line-height:1.35;font-weight:600;color:#8A5200}
+.night .hot{color:#F2B33D}
+.large p{font-size:36px}
+.large h3{font-size:40px}
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-size:80px;line-height:1.1;font-weight:600}
+.formula{font-size:40px;line-height:1.4;font-weight:600;color:#8A5200}
+.night .formula{color:#F2B33D}
+.row{display:flex;gap:16px}
+.cols{display:flex;gap:64px}
+.cell{display:flex;flex-direction:column;gap:8px;flex:1}
+.card{display:flex;flex-direction:column;gap:12px;flex:1;border-top:4px solid #1B212C;padding-top:24px}
+.key{border-top:4px solid #C27A0A}
+.box{position:absolute;box-sizing:border-box;padding:24px;background:#FFFDF7;border:2px solid #1B212C;border-radius:8px;display:flex;flex-direction:column;gap:8px}
+.lit{background:#F2B33D;border:2px solid #1B212C}
+.lit .cap{color:#1B212C}
+.bars{display:grid;grid-template-columns:340px 840px 200px 200px;column-gap:28px;row-gap:14px;align-items:center}
+.abl{display:grid;grid-template-columns:480px 640px 480px;column-gap:32px;row-gap:26px;align-items:center}
+.track{display:flex;gap:16px;align-items:center}
+.bar{height:36px;background:#A3A9B3}
+.bar.on{background:#C27A0A}
+.v{font-size:28px;font-variant-numeric:tabular-nums}
+.b{font-weight:600}

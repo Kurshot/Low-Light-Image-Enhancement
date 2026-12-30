@@ -1,0 +1,14 @@
+<section id="data">
+<h2>Tuning and testing use separate images</h2>
+<div class="cols">
+<div class="card"><p class="big">435</p><h3>Training pairs</h3><p class="soft">Used only by the neural network, v2. The classical method, v1, does not need them.</p></div>
+<div class="card key"><p class="big">50</p><h3>Validation pairs</h3><p class="soft">Every parameter and design choice was made on these images.</p></div>
+<div class="card key"><p class="big">15</p><h3>Test pairs</h3><p class="soft">The official LOL test set. Each method is evaluated once, with its settings already fixed.</p></div>
+</div>
+<div class="cols" style="margin-top:72px">
+<div class="cell"><h3>PSNR (dB)</h3><p class="soft">Pixel-wise closeness to the reference. Depends strongly on overall brightness.</p></div>
+<div class="cell"><h3>SSIM (up to 1)</h3><p class="soft">Similarity of local structure and contrast. Sensitive to noise.</p></div>
+<div class="cell"><h3>Baselines</h3><p class="soft">Unprocessed input, fixed gamma, tuned gamma and tuned CLAHE.</p></div>
+</div>
+<aside>LOL version 1 has 485 training pairs and 15 test pairs of 600 by 400 images. Each pair shows the same scene in low and normal light. We set aside 50 training pairs, with a fixed random seed, as a validation set. All tuning was done there. Each method was run on the test set a single time, after its settings were fixed, so nothing was tuned on it. For both metrics, higher is better.</aside>
+</section>

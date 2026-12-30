@@ -1,0 +1,10 @@
+<section id="variants">
+<h2>We compare three versions of our method, v1</h2>
+<div class="row">
+<div class="cell"><img src="../img/f522_base.jpg" alt="Brightened photo with pale colours and patchy black bags" style="width:544px;height:363px;object-fit:cover"><p class="v b">v1-Base</p><p class="soft">The basic pipeline: denoising, gamma curve and CLAHE. Colours are pale and black areas are blotchy.</p></div>
+<div class="cell"><img src="../img/f522_c.jpg" alt="Same photo with stronger colours, black bags still patchy" style="width:544px;height:363px;object-fit:cover"><p class="v b">v1-C = Base + colour fix</p><p class="soft">C stands for colour. A chroma gain makes the colours stronger. The blotches remain.</p></div>
+<div class="cell"><img src="../img/f522_cb.jpg" alt="Same photo with stronger colours and smoother black bags" style="width:544px;height:363px;object-fit:cover"><p class="v b" style="color:#8A5200">v1-CB = Base + both fixes</p><p class="soft">B stands for blotches. An offset curve also smooths the black areas. This is our main method.</p></div>
+</div>
+<p style="margin-top:44px">All three share the same denoising and CLAHE settings. The next slides explain the two fixes.</p>
+<aside>Before we look at details, here are the names we will use. v1 is our classical method, and it exists in three versions. v1-Base is the basic pipeline. When we looked at its results, we saw two flaws: pale colours, and black blotches in very dark areas. v1-C adds a fix for the colours. v1-CB adds a fix for the colours and for the blotches, and it is our main method. The three pictures show the same validation photo, number 522, so the differences are easy to compare.</aside>
+</section>

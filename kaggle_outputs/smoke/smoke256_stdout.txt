@@ -1,0 +1,6 @@
+run smoke256 | device cuda (amp True) | params 2,057,251
+crop 256 | crops/image 15 | batch 15 | steps/epoch 435 | pixels/epoch 428 M | train images 435 | val images 50
+epoch   1 | train 0.2752 | val loss 0.2160 PSNR 18.62 SSIM 0.7819 | 73.7s  *
+epoch   2 | train 0.2170 | val loss 0.2230 PSNR 18.26 SSIM 0.7844 | 70.5s
+epoch   3 | train 0.2077 | val loss 0.1963 PSNR 19.22 SSIM 0.8058 | 71.7s  *
+done: max_epochs; best epoch 3, val PSNR 19.22 -> /kaggle/working/checkpoints/v2_smoke256.pt

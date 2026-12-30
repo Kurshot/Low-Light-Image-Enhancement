@@ -1,0 +1,14 @@
+<section id="colour">
+<h2>Fix 1: a chroma gain brings the colour back</h2>
+<div class="row">
+<div class="cell"><img src="../img/t778_base.jpg" alt="Stadium seats, almost completely grey" style="width:544px;height:363px;object-fit:cover"><p class="cap">Before: v1-Base, 18.59 dB</p></div>
+<div class="cell"><img src="../img/t778_c.jpg" alt="Same stadium with red and blue areas visible" style="width:544px;height:363px;object-fit:cover"><p class="hot">With chroma gain: v1-C, 20.61 dB</p></div>
+<div class="cell"><img src="../img/t778_gt.jpg" alt="Reference stadium photo with strong green, red and blue" style="width:544px;height:363px;object-fit:cover"><p class="cap">Reference (test image #778)</p></div>
+</div>
+<div class="cols" style="margin-top:52px">
+<div class="cell"><p class="formula">(a, b) × (μ′ / μ)<sup>0.5</sup></p><p class="soft">μ and μ′ are the mean lightness before and after brightening.</p></div>
+<div class="cell"><h3>Colour strength</h3><p class="soft">Mean Lab chroma rises from 2.47 to 7.78. The references have 10.68.</p></div>
+<div class="cell"><h3>Validation score</h3><p class="soft">PSNR improves by 0.61 dB. SSIM is practically unchanged.</p></div>
+</div>
+<aside>The first version scored well, but its outputs looked grey. The reason is that we only brightened the lightness channel, while a and b stayed as small as in the dark image. We now multiply both colour channels by one factor per image that follows the brightness gain. We use one factor for the whole image because a per-pixel factor explodes in nearly black pixels and would amplify colour noise. Colour is improved but still weaker than in the reference. The chroma and score averages are over the 50 validation images.</aside>
+</section>

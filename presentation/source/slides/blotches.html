@@ -1,0 +1,13 @@
+<section id="blotches">
+<h2>Black blotches appear in the darkest areas</h2>
+<div class="row">
+<div class="cell"><img src="../img/f522_in.jpg" alt="Very dark photo of toys, fruit and two black bags" style="width:544px;height:363px;object-fit:cover"><p class="cap">Input (validation #522)</p></div>
+<div class="cell"><img src="../img/f522_box.jpg" alt="Brightened photo where the black bags are covered in black and grey patches, with one area framed" style="width:544px;height:363px;object-fit:cover"><p class="hot">Plain gamma curve: v1-C</p></div>
+<div class="cell"><img src="../img/f522_gt.jpg" alt="Reference photo with smooth black bags" style="width:544px;height:363px;object-fit:cover"><p class="cap">Reference</p></div>
+</div>
+<div class="cols" style="margin-top:52px">
+<div class="cell"><h3>What we see</h3><p class="soft">The smooth black bags turn into a pattern of black and grey patches. The orange frame marks the area enlarged on the next slide.</p></div>
+<div class="cell"><h3>Why it happens</h3><p class="soft">The plain curve is infinitely steep at zero. A black pixel stays at 0 while a nearly black neighbour can jump to about 0.17.</p></div>
+</div>
+<aside>The second flaw is easiest to see on this validation image. Look at the two black bags in the middle picture: in reality they are smooth, but our first version covers them with patches. In the input, 19 percent of the pixels are exactly black. Those pixels stay at zero, while their neighbours, which are only a tiny bit brighter, are lifted a lot. The frame marks the area with the most exactly black pixels.</aside>
+</section>

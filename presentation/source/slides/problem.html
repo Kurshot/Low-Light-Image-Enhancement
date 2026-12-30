@@ -1,0 +1,13 @@
+<section id="problem" class="night">
+<h2>Dark photos lose more than brightness</h2>
+<div class="row">
+<div class="cell"><img src="../img/t22_in.jpg" alt="Dark input photo of a shelf and a plush toy, almost black" style="width:824px;height:400px;object-fit:cover"><p class="cap">Low-light input (test image #22)</p></div>
+<div class="cell"><img src="../img/t22_gt.jpg" alt="The same scene in normal light with red, purple and brown objects visible" style="width:824px;height:400px;object-fit:cover"><p class="cap">Normal-light reference of the same scene</p></div>
+</div>
+<div class="cols" style="margin-top:44px">
+<div class="cell"><h3>Very little signal</h3><p class="soft">Mean intensity is 0.06 for the inputs and 0.46 for the references, on a 0 to 1 scale.</p></div>
+<div class="cell"><h3>Noise</h3><p class="soft">Brightening the image also amplifies the sensor noise.</p></div>
+<div class="cell"><h3>Colour</h3><p class="soft">Brightening lightness alone leaves the result nearly grey.</p></div>
+</div>
+<aside>The goal is to recover the image on the right from the one on the left. Simply multiplying the brightness is not enough. The dark image contains very little signal, so noise grows together with brightness, and the colours have to be restored separately. These three points explain every step of our method.</aside>
+</section>

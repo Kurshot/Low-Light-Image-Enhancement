@@ -1,0 +1,18 @@
+run crop128 | device cuda (amp True) | params 2,057,251
+crop 128 | crops/image 59 | batch 61 | steps/epoch 420 | pixels/epoch 420 M | train images 435 | val images 50
+epoch   1 | train 0.2734 | val loss 0.2182 PSNR 18.46 SSIM 0.7830 | 76.7s  *
+epoch   2 | train 0.2242 | val loss 0.1995 PSNR 19.09 SSIM 0.8032 | 65.2s  *
+epoch   3 | train 0.2154 | val loss 0.2015 PSNR 19.40 SSIM 0.8045 | 65.6s
+epoch   4 | train 0.2053 | val loss 0.1904 PSNR 19.87 SSIM 0.8179 | 65.4s  *
+epoch   5 | train 0.2004 | val loss 0.1846 PSNR 20.14 SSIM 0.8219 | 65.5s  *
+epoch   6 | train 0.1956 | val loss 0.1959 PSNR 19.71 SSIM 0.8181 | 65.6s
+epoch   7 | train 0.1942 | val loss 0.2273 PSNR 18.48 SSIM 0.8033 | 65.4s
+epoch   8 | train 0.1913 | val loss 0.2002 PSNR 19.35 SSIM 0.8207 | 65.4s
+epoch   9 | train 0.1868 | val loss 0.2030 PSNR 19.10 SSIM 0.8228 | 65.4s
+epoch  10 | train 0.1848 | val loss 0.1990 PSNR 19.26 SSIM 0.8258 | 65.4s
+epoch  11 | train 0.1811 | val loss 0.1897 PSNR 19.52 SSIM 0.8313 | 65.4s
+epoch  12 | train 0.1795 | val loss 0.2183 PSNR 18.52 SSIM 0.8179 | 65.4s
+epoch  13 | train 0.1766 | val loss 0.2084 PSNR 18.62 SSIM 0.8258 | 65.5s
+epoch  14 | train 0.1750 | val loss 0.1865 PSNR 19.63 SSIM 0.8401 | 65.6s
+epoch  15 | train 0.1721 | val loss 0.2073 PSNR 18.55 SSIM 0.8289 | 65.8s
+done: early stopping (no improvement for 10 epochs); best epoch 5, val PSNR 20.14 -> /kaggle/working/checkpoints/v2_crop128.pt

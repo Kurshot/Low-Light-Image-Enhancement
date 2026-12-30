@@ -1,0 +1,288 @@
+<!DOCTYPE html><meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"><title>Low-light image enhancement: classical (v1) vs. U-Net (v2)</title><style>*{margin:0}aside{display:none}section{position:relative;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden}
+:root{--dark:#11151D;--light:#F5F2EA;--ink:#1B212C;--soft:#535B68;--pale:#B9C0CB;--amber:#F2B33D;--deep:#8A5200;--line:#D5D0C3;--grey:#A3A9B3}
+body{font-family:'Inter',Arial,sans-serif;font-size:30px;line-height:1.4}
+section{padding:112px 128px 128px;background:#F5F2EA;color:#1B212C;counter-increment:page}
+section::after{content:counter(page);position:absolute;right:128px;bottom:56px;font-size:24px;color:#535B68}
+.night{background:#11151D;color:#F5F2EA}
+.night::after{color:#B9C0CB}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0}
+h1{font-size:80px;line-height:1.08;font-weight:600}
+h2{font-size:56px;line-height:1.12;font-weight:600;margin-bottom:40px}
+h3{font-size:34px;line-height:1.25;font-weight:600}
+p{margin:0;font-size:30px;line-height:1.4}
+.soft{color:#535B68}
+.night .soft{color:#B9C0CB}
+.cap{font-size:24px;line-height:1.35;color:#535B68}
+.night .cap{color:#B9C0CB}
+.hot{font-size:24px;line-height:1.35;font-weight:600;color:#8A5200}
+.night .hot{color:#F2B33D}
+.large p{font-size:36px}
+.large h3{font-size:40px}
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-size:80px;line-height:1.1;font-weight:600}
+.formula{font-size:40px;line-height:1.4;font-weight:600;color:#8A5200}
+.night .formula{color:#F2B33D}
+.row{display:flex;gap:16px}
+.cols{display:flex;gap:64px}
+.cell{display:flex;flex-direction:column;gap:8px;flex:1}
+.card{display:flex;flex-direction:column;gap:12px;flex:1;border-top:4px solid #1B212C;padding-top:24px}
+.key{border-top:4px solid #C27A0A}
+.box{position:absolute;box-sizing:border-box;padding:24px;background:#FFFDF7;border:2px solid #1B212C;border-radius:8px;display:flex;flex-direction:column;gap:8px}
+.lit{background:#F2B33D;border:2px solid #1B212C}
+.lit .cap{color:#1B212C}
+.bars{display:grid;grid-template-columns:340px 840px 200px 200px;column-gap:28px;row-gap:14px;align-items:center}
+.abl{display:grid;grid-template-columns:480px 640px 480px;column-gap:32px;row-gap:26px;align-items:center}
+.track{display:flex;gap:16px;align-items:center}
+.bar{height:36px;background:#A3A9B3}
+.bar.on{background:#C27A0A}
+.v{font-size:28px;font-variant-numeric:tabular-nums}
+.b{font-weight:600}
+@page{size:1920px 1080px;margin:0}section{break-after:page;break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><body><section id="cover" class="night">
+<div style="position:absolute;left:128px;top:252px;width:760px;display:flex;flex-direction:column;gap:36px">
+<h1>Low-light image enhancement: classical vs. learned</h1>
+<p class="soft">A hand-designed pipeline (v1) and a small neural network (v2), compared on the LOL dataset</p>
+<p class="cap" style="transform:translate(1px, 0)">BLG 506E Computer Vision term project<br><br>Ahmet Kürşat SONKUR<br>Ömer Kürşat UÇARER</p>
+</div>
+<div style="position:absolute;left:960px;top:252px;width:832px;display:flex;flex-direction:column;gap:12px">
+<img src="img/cover.jpg" alt="One photo split in half: the dark input on the left, our brightened result on the right" style="width:832px;height:555px;object-fit:cover">
+<div class="row"><p class="cap" style="width:408px">Input</p><p class="hot" style="width:408px">Our v1 result</p></div>
+</div>
+<aside>This project takes photos shot in very low light and makes them look as if they were taken in normal light. The picture shows one test photo: the left half is the original input, the right half is the output of our classical method. We present two methods. The first, v1, is fully classical, with no training. The second, v2, is a small neural network. Most of the talk is about v1, and at the end we compare the two.</aside>
+</section><section id="problem" class="night">
+<h2>Dark photos lose more than brightness</h2>
+<div class="row">
+<div class="cell"><img src="img/t22_in.jpg" alt="Dark input photo of a shelf and a plush toy, almost black" style="width:824px;height:400px;object-fit:cover"><p class="cap">Low-light input (test image #22)</p></div>
+<div class="cell"><img src="img/t22_gt.jpg" alt="The same scene in normal light with red, purple and brown objects visible" style="width:824px;height:400px;object-fit:cover"><p class="cap">Normal-light reference of the same scene</p></div>
+</div>
+<div class="cols" style="margin-top:44px">
+<div class="cell"><h3>Very little signal</h3><p class="soft">Mean intensity is 0.06 for the inputs and 0.46 for the references, on a 0 to 1 scale.</p></div>
+<div class="cell"><h3>Noise</h3><p class="soft">Brightening the image also amplifies the sensor noise.</p></div>
+<div class="cell"><h3>Colour</h3><p class="soft">Brightening lightness alone leaves the result nearly grey.</p></div>
+</div>
+<aside>The goal is to recover the image on the right from the one on the left. Simply multiplying the brightness is not enough. The dark image contains very little signal, so noise grows together with brightness, and the colours have to be restored separately. These three points explain every step of our method.</aside>
+</section><section id="data">
+<h2>Tuning and testing use separate images</h2>
+<div class="cols">
+<div class="card"><p class="big">435</p><h3>Training pairs</h3><p class="soft">Used only by the neural network, v2. The classical method, v1, does not need them.</p></div>
+<div class="card key"><p class="big">50</p><h3>Validation pairs</h3><p class="soft">Every parameter and design choice was made on these images.</p></div>
+<div class="card key"><p class="big">15</p><h3>Test pairs</h3><p class="soft">The official LOL test set. Each method is evaluated once, with its settings already fixed.</p></div>
+</div>
+<div class="cols" style="margin-top:72px">
+<div class="cell"><h3>PSNR (dB)</h3><p class="soft">Pixel-wise closeness to the reference. Depends strongly on overall brightness.</p></div>
+<div class="cell"><h3>SSIM (up to 1)</h3><p class="soft">Similarity of local structure and contrast. Sensitive to noise.</p></div>
+<div class="cell"><h3>Baselines</h3><p class="soft">Unprocessed input, fixed gamma, tuned gamma and tuned CLAHE.</p></div>
+</div>
+<aside>LOL version 1 has 485 training pairs and 15 test pairs of 600 by 400 images. Each pair shows the same scene in low and normal light. We set aside 50 training pairs, with a fixed random seed, as a validation set. All tuning was done there. Each method was run on the test set a single time, after its settings were fixed, so nothing was tuned on it. For both metrics, higher is better.</aside>
+</section><section id="pipeline">
+<h2>The pipeline brightens lightness and treats colour separately</h2>
+<div class="box " style="left:128px;top:300px;width:272px;height:230px"><h3>Denoise</h3><p class="cap">Bilateral filter on the dark RGB input</p></div><div class="box " style="left:476px;top:300px;width:272px;height:230px"><h3>RGB to Lab</h3><p class="cap">Split lightness L from colour a, b</p></div><div class="box lit" style="left:824px;top:300px;width:272px;height:230px"><h3>Gamma curve</h3><p class="cap">Exponent chosen for each image</p></div><div class="box " style="left:1172px;top:300px;width:272px;height:230px"><h3>CLAHE</h3><p class="cap">Contrast-limited equalisation of L</p></div><div class="box " style="left:1520px;top:300px;width:272px;height:230px"><h3>Lab to RGB</h3><p class="cap">Merge into the enhanced image</p></div><div class="box " style="left:824px;top:640px;width:620px;height:170px"><h3>Chroma gain</h3><p class="cap">One factor for the whole image scales a and b, following the brightness gain</p></div>
+<x-connector x1="400" y1="415" x2="476" y2="415" head="end" route="straight" style="color:#1B212C;border-width:3px"></x-connector><x-connector x1="748" y1="415" x2="824" y2="415" head="end" route="straight" style="color:#1B212C;border-width:3px"></x-connector><x-connector x1="1096" y1="415" x2="1172" y2="415" head="end" route="straight" style="color:#1B212C;border-width:3px"></x-connector><x-connector x1="1444" y1="415" x2="1520" y2="415" head="end" route="straight" style="color:#1B212C;border-width:3px"></x-connector><x-connector x1="612" y1="530" x2="824" y2="725" head="end" route="vh" style="color:#1B212C;border-width:3px"></x-connector><x-connector x1="1444" y1="725" x2="1656" y2="530" head="end" route="hv" style="color:#1B212C;border-width:3px"></x-connector>
+<p class="cap" style="position:absolute;left:770px;top:366px;width:40px">L</p>
+<p class="cap" style="position:absolute;left:630px;top:676px;width:120px">a, b</p>
+<p class="soft" style="position:absolute;left:128px;top:876px;width:1500px">No training. The base parameters come from a coordinate search on the validation set.</p>
+<aside>The image is first denoised while the noise is still small. We then convert to Lab, which separates lightness from colour. The gamma curve does most of the brightening, and CLAHE adds contrast. The two colour channels take the lower path: they are scaled by a single factor. Finally everything is merged back to RGB. Denoising before brightening gave the best validation PSNR among the four orders and filters we tried. The search covered 183 settings in the first round and 190 in the second. It moves one stage at a time, so it does not guarantee a global optimum.</aside>
+</section><section id="gamma">
+<h2>Each image gets its own brightening curve</h2>
+<div style="width:720px;display:flex;flex-direction:column;gap:36px">
+<p>The exponent γ is chosen so that the mean lightness μ of the image lands on a target t.</p>
+<p class="formula">γ = log t / log μ</p>
+<p>A darker image gets a smaller γ and a stronger lift. Dark pixels rise much more than bright ones.</p>
+<p class="soft">In the example, both images reach the same mean target of 0.45, from very different starting points.</p>
+</div>
+<div style="position:absolute;left:952px;top:228px;width:840px;height:660px">
+<svg width="840" height="660" viewBox="0 0 840 660" style="position:absolute;left:0px;top:0px" aria-label="Two gamma curves. The curve for mean 0.05 rises faster than the one for mean 0.15, and both pass through 0.45 at their own mean.">
+<path d="M80 20 V560 H720" fill="none" stroke="#1B212C" stroke-width="3"/>
+<path d="M80 560 L720 20" stroke="#A3A9B3" stroke-width="3" stroke-dasharray="10 10"/>
+<path d="M80 317 H720" stroke="#535B68" stroke-width="2" stroke-dasharray="4 8"/>
+<path d="M80.0 560.0 L81.6 450.6 L83.2 428.5 L84.8 413.4 L86.4 401.8 L88.0 392.1 L89.6 383.7 L91.2 376.3 L92.8 369.7 L94.4 363.6 L96.0 358.0 L97.6 352.8 L99.2 347.9 L100.8 343.4 L102.4 339.0 L104.0 334.9 L105.6 331.0 L107.2 327.3 L108.8 323.7 L110.4 320.3 L118.4 304.9 L131.2 284.6 L144.0 267.7 L156.8 253.1 L169.6 240.3 L182.4 228.7 L195.2 218.1 L208.0 208.4 L220.8 199.3 L233.6 190.9 L246.4 182.9 L259.2 175.4 L272.0 168.2 L284.8 161.4 L297.6 154.9 L310.4 148.7 L323.2 142.8 L336.0 137.0 L348.8 131.5 L361.6 126.1 L374.4 121.0 L387.2 116.0 L400.0 111.1 L412.8 106.4 L425.6 101.8 L438.4 97.3 L451.2 93.0 L464.0 88.7 L476.8 84.6 L489.6 80.6 L502.4 76.6 L515.2 72.8 L528.0 69.0 L540.8 65.3 L553.6 61.6 L566.4 58.1 L579.2 54.6 L592.0 51.2 L604.8 47.8 L617.6 44.5 L630.4 41.3 L643.2 38.1 L656.0 35.0 L668.8 31.9 L681.6 28.8 L694.4 25.8 L707.2 22.9 L720.0 20.0" fill="none" stroke="#C27A0A" stroke-width="6"/>
+<path d="M80.0 560.0 L81.6 516.6 L83.2 501.9 L84.8 491.1 L86.4 482.3 L88.0 474.6 L89.6 467.8 L91.2 461.6 L92.8 455.9 L94.4 450.6 L96.0 445.7 L97.6 441.0 L99.2 436.6 L100.8 432.3 L102.4 428.3 L104.0 424.4 L105.6 420.7 L107.2 417.1 L108.8 413.6 L110.4 410.2 L118.4 394.8 L131.2 373.5 L144.0 355.1 L156.8 338.8 L169.6 324.0 L182.4 310.3 L195.2 297.6 L208.0 285.7 L220.8 274.5 L233.6 263.8 L246.4 253.7 L259.2 244.0 L272.0 234.7 L284.8 225.7 L297.6 217.1 L310.4 208.7 L323.2 200.6 L336.0 192.8 L348.8 185.2 L361.6 177.8 L374.4 170.6 L387.2 163.5 L400.0 156.6 L412.8 149.9 L425.6 143.4 L438.4 136.9 L451.2 130.6 L464.0 124.5 L476.8 118.4 L489.6 112.5 L502.4 106.6 L515.2 100.9 L528.0 95.3 L540.8 89.7 L553.6 84.3 L566.4 78.9 L579.2 73.6 L592.0 68.4 L604.8 63.3 L617.6 58.2 L630.4 53.2 L643.2 48.3 L656.0 43.4 L668.8 38.6 L681.6 33.9 L694.4 29.2 L707.2 24.6 L720.0 20.0" fill="none" stroke="#1F5FA8" stroke-width="6"/>
+<circle cx="112.0" cy="317" r="10" fill="#C27A0A"/><circle cx="176.0" cy="317" r="10" fill="#1F5FA8"/>
+</svg>
+<p class="cap" style="position:absolute;left:190px;top:64px;width:260px;margin:0;color:#8A5200;font-weight:600">μ = 0.05, γ = 0.27</p>
+<p class="cap" style="position:absolute;left:530px;top:236px;width:260px;margin:0;color:#1F5FA8;font-weight:600">μ = 0.15, γ = 0.42</p>
+<p class="cap" style="position:absolute;left:560px;top:326px;width:180px;margin:0">target t = 0.45</p>
+<p class="cap" style="position:absolute;left:350px;top:400px;width:220px;margin:0">γ = 1, no change</p>
+<p class="cap" style="position:absolute;left:280px;top:576px;width:300px;margin:0;text-align:center">Input lightness</p>
+<p class="cap" style="position:absolute;left:-56px;top:274px;width:200px;margin:0;text-align:center;transform:rotate(-90deg)">Output lightness</p>
+</div>
+<aside>If one fixed curve is used for every photo, some stay too dark and others become too bright. We compute the mean lightness of each image and solve for the exponent that moves this mean to the target. The two curves are examples: the orange one belongs to a darker photo, so it is steeper near black. The exponent is limited to the range 0.05 to 1. In the validation search, this adaptive exponent beat a single fixed exponent every time.</aside>
+</section><section id="variants">
+<h2>We compare three versions of our method, v1</h2>
+<div class="row">
+<div class="cell"><img src="img/f522_base.jpg" alt="Brightened photo with pale colours and patchy black bags" style="width:544px;height:363px;object-fit:cover"><p class="v b">v1-Base</p><p class="soft">The basic pipeline: denoising, gamma curve and CLAHE. Colours are pale and black areas are blotchy.</p></div>
+<div class="cell"><img src="img/f522_c.jpg" alt="Same photo with stronger colours, black bags still patchy" style="width:544px;height:363px;object-fit:cover"><p class="v b">v1-C = Base + colour fix</p><p class="soft">C stands for colour. A chroma gain makes the colours stronger. The blotches remain.</p></div>
+<div class="cell"><img src="img/f522_cb.jpg" alt="Same photo with stronger colours and smoother black bags" style="width:544px;height:363px;object-fit:cover"><p class="v b" style="color:#8A5200">v1-CB = Base + both fixes</p><p class="soft">B stands for blotches. An offset curve also smooths the black areas. This is our main method.</p></div>
+</div>
+<p style="margin-top:44px">All three share the same denoising and CLAHE settings. The next slides explain the two fixes.</p>
+<aside>Before we look at details, here are the names we will use. v1 is our classical method, and it exists in three versions. v1-Base is the basic pipeline. When we looked at its results, we saw two flaws: pale colours, and black blotches in very dark areas. v1-C adds a fix for the colours. v1-CB adds a fix for the colours and for the blotches, and it is our main method. The three pictures show the same validation photo, number 522, so the differences are easy to compare.</aside>
+</section><section id="steps" class="night">
+<h2>One photo, step by step</h2>
+<div class="row">
+<div class="cell"><img src="img/t665_in.jpg" alt="Almost black photo of a control desk" style="width:544px;height:296px;object-fit:cover"><p class="cap">1. Input</p></div><div class="cell"><img src="img/st665_g.jpg" alt="Bright but flat and grey version" style="width:544px;height:296px;object-fit:cover"><p class="cap">2. Denoising and gamma curve: brightness</p></div><div class="cell"><img src="img/st665_cl.jpg" alt="Grey version with stronger contrast" style="width:544px;height:296px;object-fit:cover"><p class="cap">3. CLAHE: contrast</p></div>
+</div>
+<div class="row" style="margin-top:24px">
+<div class="cell"><img src="img/t665_cb.jpg" alt="Final result with yellow digits and some colour" style="width:544px;height:296px;object-fit:cover"><p class="hot">4. Chroma gain: colour. Final v1-CB, 20.76 dB</p></div><div class="cell"><img src="img/t665_gt.jpg" alt="Reference with warm orange light" style="width:544px;height:296px;object-fit:cover"><p class="cap">Reference (test image #665)</p></div><div class="cell" style="justify-content:center"><h3>Each step adds one thing</h3><p class="soft">Brightness first, then contrast, then colour. The warm light of the scene is only partly recovered.</p></div>
+</div>
+<aside>Here we follow one test image through the final method. The input is almost black. Denoising and the gamma curve bring back the brightness, but the picture is flat and grey. CLAHE increases the contrast. The chroma gain then brings back colour, for example in the yellow digits on the display. The next slides explain why the chroma gain and a special form of the gamma curve were needed.</aside>
+</section><section id="colour">
+<h2>Fix 1: a chroma gain brings the colour back</h2>
+<div class="row">
+<div class="cell"><img src="img/t778_base.jpg" alt="Stadium seats, almost completely grey" style="width:544px;height:363px;object-fit:cover"><p class="cap">Before: v1-Base, 18.59 dB</p></div>
+<div class="cell"><img src="img/t778_c.jpg" alt="Same stadium with red and blue areas visible" style="width:544px;height:363px;object-fit:cover"><p class="hot">With chroma gain: v1-C, 20.61 dB</p></div>
+<div class="cell"><img src="img/t778_gt.jpg" alt="Reference stadium photo with strong green, red and blue" style="width:544px;height:363px;object-fit:cover"><p class="cap">Reference (test image #778)</p></div>
+</div>
+<div class="cols" style="margin-top:52px">
+<div class="cell"><p class="formula">(a, b) × (μ′ / μ)<sup>0.5</sup></p><p class="soft">μ and μ′ are the mean lightness before and after brightening.</p></div>
+<div class="cell"><h3>Colour strength</h3><p class="soft">Mean Lab chroma rises from 2.47 to 7.78. The references have 10.68.</p></div>
+<div class="cell"><h3>Validation score</h3><p class="soft">PSNR improves by 0.61 dB. SSIM is practically unchanged.</p></div>
+</div>
+<aside>The first version scored well, but its outputs looked grey. The reason is that we only brightened the lightness channel, while a and b stayed as small as in the dark image. We now multiply both colour channels by one factor per image that follows the brightness gain. We use one factor for the whole image because a per-pixel factor explodes in nearly black pixels and would amplify colour noise. Colour is improved but still weaker than in the reference. The chroma and score averages are over the 50 validation images.</aside>
+</section><section id="blotches">
+<h2>Black blotches appear in the darkest areas</h2>
+<div class="row">
+<div class="cell"><img src="img/f522_in.jpg" alt="Very dark photo of toys, fruit and two black bags" style="width:544px;height:363px;object-fit:cover"><p class="cap">Input (validation #522)</p></div>
+<div class="cell"><img src="img/f522_box.jpg" alt="Brightened photo where the black bags are covered in black and grey patches, with one area framed" style="width:544px;height:363px;object-fit:cover"><p class="hot">Plain gamma curve: v1-C</p></div>
+<div class="cell"><img src="img/f522_gt.jpg" alt="Reference photo with smooth black bags" style="width:544px;height:363px;object-fit:cover"><p class="cap">Reference</p></div>
+</div>
+<div class="cols" style="margin-top:52px">
+<div class="cell"><h3>What we see</h3><p class="soft">The smooth black bags turn into a pattern of black and grey patches. The orange frame marks the area enlarged on the next slide.</p></div>
+<div class="cell"><h3>Why it happens</h3><p class="soft">The plain curve is infinitely steep at zero. A black pixel stays at 0 while a nearly black neighbour can jump to about 0.17.</p></div>
+</div>
+<aside>The second flaw is easiest to see on this validation image. Look at the two black bags in the middle picture: in reality they are smooth, but our first version covers them with patches. In the input, 19 percent of the pixels are exactly black. Those pixels stay at zero, while their neighbours, which are only a tiny bit brighter, are lifted a lot. The frame marks the area with the most exactly black pixels.</aside>
+</section><section id="offset">
+<h2>Fix 2: an offset curve smooths the blotches</h2>
+<div style="display:flex;gap:16px">
+<div style="width:538px;display:flex;flex-direction:column;gap:8px"><img src="img/f522_cb.jpg" alt="Whole photo after the offset curve, with much smoother black bags" style="width:538px;height:359px;object-fit:cover"><p class="hot">Offset curve: v1-CB, whole image</p></div>
+<div style="width:359px;display:flex;flex-direction:column;gap:8px"><img src="img/v522_c.jpg" alt="Enlarged area with black and grey patches" style="width:359px;height:359px;object-fit:cover"><p class="cap">Enlarged: v1-C<br>17.56 dB, SSIM 0.535</p></div>
+<div style="width:359px;display:flex;flex-direction:column;gap:8px"><img src="img/v522_cb.jpg" alt="Enlarged area, almost evenly dark" style="width:359px;height:359px;object-fit:cover"><p class="hot">Enlarged: v1-CB<br>17.70 dB, SSIM 0.627</p></div>
+<div style="width:359px;display:flex;flex-direction:column;gap:8px"><img src="img/v522_gt.jpg" alt="Enlarged reference showing the fabric and label of the bag" style="width:359px;height:359px;object-fit:cover"><p class="cap">Enlarged: reference</p></div>
+</div>
+<div class="cols" style="margin-top:52px">
+<div class="cell"><h3>Remedy</h3><p class="soft">A small offset ε = 0.001 inside the curve makes the slope finite, so tiny differences near black stay small.</p></div>
+<div class="cell"><h3>Cost</h3><p class="soft">The offset darkens the whole image, so the target t was raised from 0.45 to 0.60. The average validation score still drops.</p></div>
+</div>
+<aside>We add a very small number inside the power function. This removes the infinite slope at zero, so black pixels and their neighbours stay close together. The bags are now much smoother, although a faint pattern is still visible. The scores under the enlarged areas are for the whole image. On this image the fix helps, but on average it costs 0.75 dB on the validation set compared with v1-C. We accept this because the blotches were the most visible flaw.</aside>
+</section><section id="results">
+<h2>All v1 variants beat every baseline on the test set</h2>
+<div class="bars">
+<p class="cap">Method</p><p class="cap">PSNR (dB), mean of 15 images</p><p class="cap">SSIM</p><p class="cap">ms per image</p>
+<p class="v">Unprocessed input</p><div class="track"><div class="bar" style="width:280px"></div><p class="v">7.77</p></div><p class="v">0.195</p><p class="v">0.4</p>
+<p class="v">Gamma, fixed</p><div class="track"><div class="bar" style="width:478px"></div><p class="v">13.28</p></div><p class="v">0.593</p><p class="v">6.9</p>
+<p class="v">CLAHE, tuned</p><div class="track"><div class="bar" style="width:557px"></div><p class="v">15.47</p></div><p class="v">0.456</p><p class="v">7.3</p>
+<p class="v">Gamma, tuned</p><div class="track"><div class="bar" style="width:607px"></div><p class="v">16.87</p></div><p class="v">0.635</p><p class="v">6.4</p>
+<p class="v">v1-Base, no fix</p><div class="track"><div class="bar on" style="width:650px"></div><p class="v">18.06</p></div><p class="v">0.765</p><p class="v">29.8</p>
+<p class="v">v1-C, colour fix</p><div class="track"><div class="bar on" style="width:673px"></div><p class="v">18.69</p></div><p class="v">0.772</p><p class="v">34.4</p>
+<p class="v b">v1-CB, both (main)</p><div class="track"><div class="bar on" style="width:669px"></div><p class="v b">18.58</p></div><p class="v b">0.760</p><p class="v b">35.8</p>
+</div>
+<div class="cols" style="margin-top:44px">
+<div class="cell"><h3>v1-CB is our main method</h3><p class="soft">We chose it before the test, for its smoother dark areas.&nbsp;</p></div>
+<div class="cell"><h3>Differences within v1 are too small to rank</h3><p class="soft">Scores vary by about 3.4 dB between images, and there are only 15 of them.</p></div>
+</div>
+<aside>Orange bars are our three variants. v1-Base has no fix, v1-C adds the chroma gain, and v1-CB adds both the chroma gain and the offset curve. Compared with the strongest baseline, tuned gamma, our variants gain 1.2 to 1.8 dB in PSNR and about 0.13 in SSIM. They take 30 to 36 milliseconds per image on a laptop processor, without a graphics card. We selected v1-CB before opening the test set, for visual quality and not for its score, and we report all three so the trade-off is visible. On the 50 validation images, which are not shown in this chart, v1-C had 19.93 dB and v1-CB had 19.18 dB. The standard error of the mean is about 0.9 dB, so the 0.11 dB between v1-C and v1-CB means nothing statistically.</aside>
+</section><section id="ablation">
+<h2>The gamma curve does most of the work</h2>
+<div class="abl">
+<p class="cap">Change to v1-C (colour fix only)</p><p class="cap">PSNR lost (dB)</p><p class="cap">SSIM lost</p>
+<p>Without gamma curve</p><div class="track"><div class="bar on" style="width:479px"></div><p class="v">10.89</p></div><div class="track"><div class="bar on" style="width:334px"></div><p class="v">0.440</p></div>
+<p>Without CLAHE</p><div class="track"><div class="bar" style="width:118px"></div><p class="v">2.69</p></div><div class="track"><div class="bar" style="width:29px"></div><p class="v">0.038</p></div>
+<p>HSV instead of Lab</p><div class="track"><div class="bar" style="width:73px"></div><p class="v">1.67</p></div><div class="track"><div class="bar" style="width:46px"></div><p class="v">0.060</p></div>
+<p>Without chroma gain</p><div class="track"><div class="bar" style="width:27px"></div><p class="v">0.61</p></div><div class="track"><div class="bar" style="width:3px"></div><p class="v">0.001</p></div>
+<p>Without denoising</p><div class="track"><div class="bar" style="width:22px"></div><p class="v">0.50</p></div><div class="track"><div class="bar on" style="width:131px"></div><p class="v">0.173</p></div>
+</div>
+<div class="cols" style="margin-top:72px">
+<div class="cell"><h3>CLAHE mainly helps PSNR</h3><p class="soft">It corrects the overall tone and contrast after the curve.</p></div>
+<div class="cell"><h3>Denoising mainly helps SSIM</h3><p class="soft">Amplified noise breaks local structure, which SSIM measures.</p></div>
+</div>
+<aside>In an ablation study we remove one part at a time and measure how much the score drops. The numbers are averages over the 50 validation images, relative to v1-C, the version with only the colour fix. We use it as the starting point because it has the best validation score, 19.93 dB and 0.800. Longer bars mean the part matters more. Without the gamma curve the method collapses. Denoising hardly changes PSNR but matters a lot for SSIM. This shows why we report both metrics.</aside>
+</section><section id="examples" class="night">
+<h2>Structure and brightness recover well, colour only partly</h2>
+<div class="row"><div class="cell"><img src="img/t22_in.jpg" alt="Dark input for test image 22" style="width:404px;height:262px;object-fit:cover"><p class="cap">Input #22 (our best)</p></div><div class="cell"><img src="img/t22_gam.jpg" alt="Tuned gamma result, washed out and noisy for test image 22" style="width:404px;height:262px;object-fit:cover"><p class="cap">Tuned gamma, 17.32 dB</p></div><div class="cell"><img src="img/t22_cb.jpg" alt="v1-CB result for test image 22" style="width:404px;height:262px;object-fit:cover"><p class="hot">v1-CB, 24.88 dB</p></div><div class="cell"><img src="img/t22_gt.jpg" alt="Reference for test image 22" style="width:404px;height:262px;object-fit:cover"><p class="cap">Reference</p></div></div><div class="row" style="margin-top:20px"><div class="cell"><img src="img/t1_in.jpg" alt="Dark input for test image 1" style="width:404px;height:262px;object-fit:cover"><p class="cap">Input #1 (our median)</p></div><div class="cell"><img src="img/t1_gam.jpg" alt="Tuned gamma result, washed out and noisy for test image 1" style="width:404px;height:262px;object-fit:cover"><p class="cap">Tuned gamma, 16.35 dB</p></div><div class="cell"><img src="img/t1_cb.jpg" alt="v1-CB result for test image 1" style="width:404px;height:262px;object-fit:cover"><p class="hot">v1-CB, 19.29 dB</p></div><div class="cell"><img src="img/t1_gt.jpg" alt="Reference for test image 1" style="width:404px;height:262px;object-fit:cover"><p class="cap">Reference</p></div></div>
+<aside>The top row is the test image with our highest PSNR, the bottom row is our median one. Tuned gamma brings back brightness, but it looks washed out and noisy. Our result is cleaner and has better contrast. The remaining error is mostly colour: the red and purple clothes in the top row and the orange wood in the bottom row stay much paler than in the reference.</aside>
+</section><section id="examples2" class="night">
+<h2>More test images: a desk and a swimming pool</h2>
+<div class="row"><div class="cell"><img src="img/t547_in.jpg" alt="Dark input for test image 547" style="width:404px;height:262px;object-fit:cover"><p class="cap">Input #547</p></div><div class="cell"><img src="img/t547_gam.jpg" alt="Tuned gamma result, washed out and noisy for test image 547" style="width:404px;height:262px;object-fit:cover"><p class="cap">Tuned gamma, 18.15 dB</p></div><div class="cell"><img src="img/t547_cb.jpg" alt="v1-CB result for test image 547" style="width:404px;height:262px;object-fit:cover"><p class="hot">v1-CB, 21.48 dB</p></div><div class="cell"><img src="img/t547_gt.jpg" alt="Reference for test image 547" style="width:404px;height:262px;object-fit:cover"><p class="cap">Reference</p></div></div><div class="row" style="margin-top:20px"><div class="cell"><img src="img/t748_in.jpg" alt="Dark input for test image 748" style="width:404px;height:262px;object-fit:cover"><p class="cap">Input #748</p></div><div class="cell"><img src="img/t748_gam.jpg" alt="Tuned gamma result, washed out and noisy for test image 748" style="width:404px;height:262px;object-fit:cover"><p class="cap">Tuned gamma, 18.69 dB</p></div><div class="cell"><img src="img/t748_cb.jpg" alt="v1-CB result for test image 748" style="width:404px;height:262px;object-fit:cover"><p class="hot">v1-CB, 20.18 dB</p></div><div class="cell"><img src="img/t748_gt.jpg" alt="Reference for test image 748" style="width:404px;height:262px;object-fit:cover"><p class="cap">Reference</p></div></div>
+<aside>Two more scenes from the test set. In the top row the handwriting in the notebook becomes readable. In the bottom row we recover the lane numbers and the windows. The digital clock was already bright in the input, and our method makes its red digits bleed a little, which is a small weakness.</aside>
+</section><section id="alltest" class="night">
+<h2>All 15 test images: input on the left, v1-CB on the right</h2>
+<div class="row"><div class="cell"><img src="img/s1.jpg" alt="Test image 1, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#1, 19.29 dB</p></div><div class="cell"><img src="img/s22.jpg" alt="Test image 22, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#22, 24.88 dB</p></div><div class="cell"><img src="img/s23.jpg" alt="Test image 23, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#23, 15.23 dB</p></div><div class="cell"><img src="img/s55.jpg" alt="Test image 55, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#55, 13.19 dB</p></div><div class="cell"><img src="img/s79.jpg" alt="Test image 79, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#79, 16.67 dB</p></div></div>
+<div class="row" style="margin-top:14px"><div class="cell"><img src="img/s111.jpg" alt="Test image 111, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#111, 19.18 dB</p></div><div class="cell"><img src="img/s146.jpg" alt="Test image 146, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#146, 23.55 dB</p></div><div class="cell"><img src="img/s179.jpg" alt="Test image 179, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#179, 13.55 dB</p></div><div class="cell"><img src="img/s493.jpg" alt="Test image 493, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#493, 15.36 dB</p></div><div class="cell"><img src="img/s547.jpg" alt="Test image 547, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#547, 21.48 dB</p></div></div>
+<div class="row" style="margin-top:14px"><div class="cell"><img src="img/s665.jpg" alt="Test image 665, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#665, 20.76 dB</p></div><div class="cell"><img src="img/s669.jpg" alt="Test image 669, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#669, 19.60 dB</p></div><div class="cell"><img src="img/s748.jpg" alt="Test image 748, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#748, 20.18 dB</p></div><div class="cell"><img src="img/s778.jpg" alt="Test image 778, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#778, 20.11 dB</p></div><div class="cell"><img src="img/s780.jpg" alt="Test image 780, left half dark input, right half our result" style="width:320px;height:186px;object-fit:cover"><p class="cap">#780, 15.69 dB</p></div></div>
+<aside>This is the complete test set, so nothing is hand-picked. In every photo the left half is the original input and the right half is our result. The number is the PSNR of the full image. You can see that structure becomes visible everywhere, while the scores vary a lot, from 13 to almost 25 dB.</aside>
+</section><section id="v2intro">
+<h2>v2: a small neural network learns from examples</h2>
+<div style="position:absolute;left:128px;top:340px;width:300px;height:200px"><img src="img/t780_in.jpg" alt="Dark input photo" style="width:300px;height:200px;object-fit:cover"></div>
+<div style="position:absolute;left:1492px;top:340px;width:300px;height:200px"><img src="img/t780_v2.jpg" alt="Output of the network with a blue floor" style="width:300px;height:200px;object-fit:cover"></div>
+<svg width="980" height="340" viewBox="0 0 980 340" style="position:absolute;left:470px;top:270px" aria-label="U-shaped network: the image is shrunk in three steps, then enlarged in three steps, with dashed skip connections between equal sizes"><path d="M40 45H940" stroke="#535B68" stroke-width="3" stroke-dasharray="10 9"/><path d="M186 95H794" stroke="#535B68" stroke-width="3" stroke-dasharray="10 9"/><path d="M348 126H632" stroke="#535B68" stroke-width="3" stroke-dasharray="10 9"/><rect x="0" y="20" width="40" height="300" rx="6" fill="#1B212C"/><rect x="130" y="75" width="56" height="190" rx="6" fill="#1B212C"/><rect x="276" y="115" width="72" height="110" rx="6" fill="#1B212C"/><rect x="438" y="140" width="104" height="60" rx="6" fill="#C27A0A"/><rect x="632" y="115" width="72" height="110" rx="6" fill="#1F5FA8"/><rect x="794" y="75" width="56" height="190" rx="6" fill="#1F5FA8"/><rect x="940" y="20" width="40" height="300" rx="6" fill="#1F5FA8"/><path d="M48 170H112" stroke="#1B212C" stroke-width="3" fill="none"/><path d="M108 162L122 170L108 178Z" fill="#1B212C"/><path d="M194 170H258" stroke="#1B212C" stroke-width="3" fill="none"/><path d="M254 162L268 170L254 178Z" fill="#1B212C"/><path d="M356 170H420" stroke="#1B212C" stroke-width="3" fill="none"/><path d="M416 162L430 170L416 178Z" fill="#1B212C"/><path d="M550 170H614" stroke="#1B212C" stroke-width="3" fill="none"/><path d="M610 162L624 170L610 178Z" fill="#1B212C"/><path d="M712 170H776" stroke="#1B212C" stroke-width="3" fill="none"/><path d="M772 162L786 170L772 178Z" fill="#1B212C"/><path d="M858 170H922" stroke="#1B212C" stroke-width="3" fill="none"/><path d="M918 162L932 170L918 178Z" fill="#1B212C"/></svg>
+<p class="cap" style="position:absolute;left:128px;top:552px;width:300px;text-align:center">Dark photo</p><p class="cap" style="position:absolute;left:1492px;top:552px;width:300px;text-align:center">Enhanced photo</p>
+<p class="cap" style="position:absolute;left:470px;top:622px;width:350px;text-align:center">Shrink: understand the scene</p><p class="cap" style="position:absolute;left:860px;top:622px;width:200px;text-align:center">Whole-image summary</p><p class="cap" style="position:absolute;left:1100px;top:622px;width:350px;text-align:center">Grow: rebuild the photo</p>
+<p class="cap" style="position:absolute;left:710px;top:222px;width:500px;text-align:center">Dashed: shortcuts that keep fine detail</p>
+<div class="cols" style="position:absolute;left:128px;top:732px;width:1664px">
+<div class="cell"><h3>Compact U-Net</h3><p class="soft">About 2 million learned numbers. v1 has only a handful of settings.</p></div>
+<div class="cell"><h3>Learns from 435 pairs</h3><p class="soft">It sees a dark photo, guesses the bright one, and corrects itself.</p></div>
+<div class="cell"><h3>Loss: L1 + 0.5 (1 − SSIM)</h3><p class="soft">It is punished for wrong pixel values and for wrong structure.</p></div>
+</div>
+<aside>v1 was designed by hand. v2 learns the enhancement from the 435 training pairs. The network is a U-Net. The left half shrinks the image step by step, so the network can look at larger parts of the scene. The right half enlarges it again. The dashed shortcuts carry fine detail across, so edges stay sharp. In the middle we add a summary of the whole image, which should help it judge the overall brightness. It has 2.06 million parameters. The loss combines the pixel error with SSIM. We trained on a free Kaggle graphics card with the Adam optimiser and random flips and rotations.</aside>
+</section><section id="v2crop">
+<h2>Training on 384-pixel crops worked best</h2>
+<div style="position:absolute;left:128px;top:236px;width:720px;height:480px"><img src="img/tr10.jpg" alt="Training photo of plush toys with three square frames showing the crop sizes" style="width:720px;height:480px;object-fit:cover">
+<div style="position:absolute;left:130px;top:10px;width:461px;height:461px;box-sizing:border-box;border:5px solid #F2B33D"></div><div style="position:absolute;left:207px;top:87px;width:307px;height:307px;box-sizing:border-box;border:5px solid #FFFDF7"></div><div style="position:absolute;left:283px;top:163px;width:154px;height:154px;box-sizing:border-box;border:5px solid #1B212C"></div></div>
+<p class="cap" style="position:absolute;left:128px;top:732px;width:720px">Crop sizes on a 600 × 400 training photo: 128 (black), 256 (white), 384 (orange). Real crops are taken at random positions.</p>
+<div style="position:absolute;left:928px;top:236px;width:864px;display:grid;grid-template-columns:190px 500px 110px;column-gap:32px;row-gap:28px;align-items:center">
+<p class="cap">Crop size</p><p class="cap">PSNR (dB), 50 validation images</p><p class="cap">SSIM</p>
+<p class="v">128 × 128</p><div class="track"><div class="bar" style="width:322px"></div><p class="v">20.14</p></div><p class="v">0.822</p>
+<p class="v">256 × 256</p><div class="track"><div class="bar" style="width:352px"></div><p class="v">21.97</p></div><p class="v">0.862</p>
+<p class="v b">384 × 384</p><div class="track"><div class="bar on" style="width:369px"></div><p class="v b">23.08</p></div><p class="v b">0.871</p>
+<p class="v">Full image</p><div class="track"><div class="bar" style="width:353px"></div><p class="v">22.04</p></div><p class="v">0.863</p>
+</div>
+<div style="position:absolute;left:928px;top:590px;width:864px;display:flex;flex-direction:column;gap:8px"><h3>Why crops at all?</h3><p class="soft">435 photos are few. Random crops give the network a slightly different picture every time. A crop that is too small hides the scene.</p></div>
+<p style="position:absolute;left:128px;top:872px;width:1540px">Crops are used only for training. The finished network enhances the whole photo at full size.</p>
+<aside>During training we can show the network whole photos or random pieces of them. Small pieces give more variety, but the network cannot see the scene. Whole photos show everything, but with less variety. We did not guess, we tried four sizes with the same amount of pixels per epoch. The 384 crop won with 23.08 dB on the validation set. Two honest remarks: each size was trained only once, so the lead of about 1 dB over 256 and full images is likely but not certain. And the 128 run stopped early, after 15 epochs, so it may be under-trained. The winning run took about 65 minutes.</aside>
+</section><section id="v2results">
+<h2>v2 gains about 3 dB over v1 on the test set</h2>
+<div class="bars" style="row-gap:26px">
+<p class="cap">Method</p><p class="cap">PSNR (dB), mean of 15 images</p><p class="cap">SSIM</p><p class="cap">ms per image</p>
+<p class="v">Gamma, tuned</p><div class="track"><div class="bar" style="width:557px"></div><p class="v">16.87</p></div><p class="v">0.635</p><p class="v">6</p>
+<p class="v">v1-C, colour fix</p><div class="track"><div class="bar on" style="width:617px"></div><p class="v">18.69</p></div><p class="v">0.772</p><p class="v">34</p>
+<p class="v">v1-CB, main v1</p><div class="track"><div class="bar on" style="width:613px"></div><p class="v">18.58</p></div><p class="v">0.760</p><p class="v">36</p>
+<p class="v b">v2, U-Net</p><div class="track"><div class="bar" style="width:710px;background:#1F5FA8"></div><p class="v b">21.53</p></div><p class="v b">0.832</p><p class="v b">655</p>
+</div>
+<div class="cols" style="margin-top:80px">
+<div class="card key"><p class="big">15 / 15</p><h3>Better SSIM than v1-CB</h3><p class="soft">Cleaner structure on every test image.</p></div>
+<div class="card key"><p class="big">10 / 15</p><h3>Better PSNR than v1-CB</h3><p class="soft">v1-CB still wins on five images.</p></div>
+<div class="card"><p class="big">18 ×</p><h3>Slower on a laptop CPU</h3><p class="soft">About 0.65 s per photo. It also needs training data and a GPU to train.</p></div>
+</div>
+<aside>The blue bar is the neural network. It reaches 21.53 dB and 0.832 SSIM. That is 2.94 dB more than v1-CB, our main classical method. The standard error of this difference is 1.2 dB because we have only 15 images, so the exact size of the gain is uncertain. SSIM improves on all 15 images, PSNR on 10 of them. The price is speed and effort: v2 is about 18 times slower on the same laptop processor, and it needs training pairs and a graphics card for training. As before, all settings were fixed before we ran the test set once.</aside>
+</section><section id="v2rand1" class="night">
+<h2>v1-CB vs v2 on test images</h2>
+<div class="row"><div class="cell"><img src="img/t179_in.jpg" alt="Dark input for test image 179" style="width:404px;height:269px;object-fit:cover"><p class="cap">Input #179</p></div><div class="cell"><img src="img/t179_cb.jpg" alt="v1-CB result for test image 179" style="width:404px;height:269px;object-fit:cover"><p class="cap">v1-CB, 13.55 dB</p></div><div class="cell"><img src="img/t179_v2.jpg" alt="v2 result for test image 179" style="width:404px;height:269px;object-fit:cover"><p class="hot">v2, 18.15 dB</p></div><div class="cell"><img src="img/t179_gt.jpg" alt="Reference for test image 179" style="width:404px;height:269px;object-fit:cover"><p class="cap">Reference</p></div></div><div class="row" style="margin-top:20px"><div class="cell"><img src="img/t778_in.jpg" alt="Dark input for test image 778" style="width:404px;height:269px;object-fit:cover"><p class="cap">Input #778</p></div><div class="cell"><img src="img/t778_cb.jpg" alt="v1-CB result for test image 778" style="width:404px;height:269px;object-fit:cover"><p class="cap">v1-CB, 20.11 dB</p></div><div class="cell"><img src="img/t778_v2.jpg" alt="v2 result for test image 778" style="width:404px;height:269px;object-fit:cover"><p class="hot">v2, 23.10 dB</p></div><div class="cell"><img src="img/t778_gt.jpg" alt="Reference for test image 778" style="width:404px;height:269px;object-fit:cover"><p class="cap">Reference</p></div></div>
+<aside>On this slide and the next one we compare the two methods on four test images. We drew them at random from the test images that do not appear on the other v2 comparison slides, so they are not picked for good results. In the top row both methods make the scene brighter than the reference, but v2 stays closer to it. In the bottom row the red and blue areas of the stadium are stronger in v2, although the darkest seats are still lost.</aside>
+</section><section id="v2rand2" class="night">
+<h2>v1-CB vs v2 on test images</h2>
+<div class="row"><div class="cell"><img src="img/t22_in.jpg" alt="Dark input for test image 22" style="width:404px;height:269px;object-fit:cover"><p class="cap">Input #22</p></div><div class="cell"><img src="img/t22_cb.jpg" alt="v1-CB result for test image 22" style="width:404px;height:269px;object-fit:cover"><p class="cap">v1-CB, 24.88 dB</p></div><div class="cell"><img src="img/t22_v2.jpg" alt="v2 result for test image 22" style="width:404px;height:269px;object-fit:cover"><p class="hot">v2, 24.06 dB</p></div><div class="cell"><img src="img/t22_gt.jpg" alt="Reference for test image 22" style="width:404px;height:269px;object-fit:cover"><p class="cap">Reference</p></div></div><div class="row" style="margin-top:20px"><div class="cell"><img src="img/t111_in.jpg" alt="Dark input for test image 111" style="width:404px;height:269px;object-fit:cover"><p class="cap">Input #111</p></div><div class="cell"><img src="img/t111_cb.jpg" alt="v1-CB result for test image 111" style="width:404px;height:269px;object-fit:cover"><p class="cap">v1-CB, 19.18 dB</p></div><div class="cell"><img src="img/t111_v2.jpg" alt="v2 result for test image 111" style="width:404px;height:269px;object-fit:cover"><p class="hot">v2, 21.84 dB</p></div><div class="cell"><img src="img/t111_gt.jpg" alt="Reference for test image 111" style="width:404px;height:269px;object-fit:cover"><p class="cap">Reference</p></div></div>
+<aside>These are the other two random images. In the top row v1 has the slightly higher PSNR, but v2 shows less noise in the dark cupboard and a hint of orange in the clothes. The purple clothes stay pale in both results. In the bottom row the two results look similar. v2 is a little smoother and closer to the reference in brightness, and the green pipe is still too pale in both.</aside>
+</section><section id="v2colour" class="night">
+<h2>Better colour does not always mean a higher score</h2>
+<div class="row"><div class="cell"><img src="img/t493_in.jpg" alt="Dark input for test image 493" style="width:404px;height:269px;object-fit:cover"><p class="cap">Input #493</p></div><div class="cell"><img src="img/t493_cb.jpg" alt="v1-CB result for test image 493" style="width:404px;height:269px;object-fit:cover"><p class="cap">v1-CB, 15.36 dB</p></div><div class="cell"><img src="img/t493_v2.jpg" alt="v2 result for test image 493" style="width:404px;height:269px;object-fit:cover"><p class="hot">v2, 15.11 dB</p></div><div class="cell"><img src="img/t493_gt.jpg" alt="Reference for test image 493" style="width:404px;height:269px;object-fit:cover"><p class="cap">Reference</p></div></div><div class="row" style="margin-top:20px"><div class="cell"><img src="img/t1_in.jpg" alt="Dark input for test image 1" style="width:404px;height:269px;object-fit:cover"><p class="cap">Input #1</p></div><div class="cell"><img src="img/t1_cb.jpg" alt="v1-CB result for test image 1" style="width:404px;height:269px;object-fit:cover"><p class="cap">v1-CB, 19.29 dB</p></div><div class="cell"><img src="img/t1_v2.jpg" alt="v2 result for test image 1" style="width:404px;height:269px;object-fit:cover"><p class="hot">v2, 18.65 dB</p></div><div class="cell"><img src="img/t1_gt.jpg" alt="Reference for test image 1" style="width:404px;height:269px;object-fit:cover"><p class="cap">Reference</p></div></div>
+<aside>On both of these images v1 has the slightly higher PSNR. But look at the colours: the red wool, the orange toy and the brown wood are much closer to the reference in v2. PSNR reacts strongly to overall brightness, so an image with better colours can still lose. We also measured colour strength. The mean Lab chroma over the 15 test images is 7.3 for v1-CB, 9.5 for v2 and 15.2 for the references. So v2 is better, but its colours are still too pale on average. This repeats our lesson from v1: look at the images, not only at the numbers.</aside>
+</section><section id="conclusion" class="large">
+<h2>Conclusions</h2>
+<div class="cols">
+<div class="card key"><h3>v1, classical</h3><p>Gains 1.2 to 1.8 dB over the best baseline. Fast, explainable, no training. Limited by one brightness target and pale colours.</p></div>
+<div class="card key"><h3>v2, learned</h3><p>Gains about 3 dB more, with less noise and better colour. Slower, and it needs training pairs.</p></div>
+<div class="card"><h3>What we learned</h3><p>Scores alone can mislead. The grey colours, the blotches and the repeated scenes were all found by looking at the images.</p></div>
+</div>
+<div style="margin-top:72px;display:flex;flex-direction:column;gap:16px">
+<h3>Next step</h3>
+<p class="soft">Test both methods on photos of new scenes, to see how much of the v2 advantage remains.</p>
+</div>
+<aside>To summarise: the classical pipeline clearly beats the baselines, runs in about 36 milliseconds on a laptop and every step can be explained. The small neural network adds about 3 dB on the test set, with cleaner and more colourful results, but it is slower and needs training data. The most useful lesson was to look at the images. That is how we found the grey colours and the black blotches in v1, and also the scenes that repeat between training and test. The natural next step is a test on completely new scenes.</aside>
+</section><section id="references">
+<h2>References</h2>
+<div style="display:flex;flex-direction:column;gap:28px;width:1560px">
+<p>C. Wei, W. Wang, W. Yang, J. Liu. Deep Retinex Decomposition for Low-Light Enhancement. BMVC, 2018. <span style="color:#8A5200">(LOL)</span></p>
+<p>K. Zuiderveld. Contrast Limited Adaptive Histogram Equalization. Graphics Gems IV, 1994. <span style="color:#8A5200">(CLAHE)</span></p>
+<p>C. Tomasi, R. Manduchi. Bilateral Filtering for Gray and Color Images. ICCV, 1998. <span style="color:#8A5200">(Denoising)</span></p>
+<p>Z. Wang, A. C. Bovik, H. R. Sheikh, E. P. Simoncelli. Image Quality Assessment: From Error Visibility to Structural Similarity. IEEE Transactions on Image Processing, 2004. <span style="color:#8A5200">(SSIM)</span></p>
+<p>O. Ronneberger, P. Fischer, T. Brox. U-Net: Convolutional Networks for Biomedical Image Segmentation. MICCAI, 2015. <span style="color:#8A5200">(v2 network)</span></p>
+</div>
+<aside>These are the sources for the dataset, the building blocks of the pipeline, the SSIM metric and the U-Net. The report contains the full list of related work.</aside>
+</section><script>document.querySelectorAll('x-connector').forEach(c=>{let[a,b,d,e]=['x1','y1','x2','y2'].map(k=>+c.getAttribute(k)),r=c.getAttribute('route');let p=r=='vh'?`M${a} ${b}V${e}H${d}`:r=='hv'?`M${a} ${b}H${d}V${e}`:`M${a} ${b}L${d} ${e}`;c.outerHTML=`<svg style="position:absolute;left:0;top:0" width="1920" height="1080"><path d="${p}" fill="none" stroke="#1B212C" stroke-width="3"/><circle cx="${d}" cy="${e}" r="7"/></svg>`});</script>

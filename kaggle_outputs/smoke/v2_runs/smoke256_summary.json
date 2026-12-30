@@ -1,0 +1,49 @@
+{
+  "run": "smoke256",
+  "stop_reason": "max_epochs",
+  "epochs_run": 3,
+  "best_epoch": 3,
+  "val_loss": 0.19632655620574951,
+  "val_l1": 0.09921876415610313,
+  "val_psnr": 19.218807315826417,
+  "val_ssim": 0.8057844173908234,
+  "params": 2057251,
+  "crop_size": 256,
+  "crops_per_image": 15,
+  "batch_size": 15,
+  "total_minutes": 3.599920109907786,
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "config": {
+    "data": {
+      "root": "/kaggle/tmp_data",
+      "splits": "data/splits.json"
+    },
+    "model": {
+      "base_channels": 32,
+      "depth": 3,
+      "global_context": true
+    },
+    "train": {
+      "crop_size": 256,
+      "passes_per_epoch": 4,
+      "batch_pixels": 1000000,
+      "lambda_ssim": 0.5,
+      "lr": 0.0002,
+      "max_epochs": 3,
+      "patience": 10,
+      "max_minutes": 0,
+      "seed": 0,
+      "num_workers": 2,
+      "amp": true
+    },
+    "output": {
+      "checkpoint_dir": "/kaggle/working/checkpoints",
+      "log_dir": "/kaggle/working/v2_runs"
+    },
+    "v2": {
+      "checkpoint": "checkpoints/v2_main.pt",
+      "device": "cpu"
+    }
+  }
+}

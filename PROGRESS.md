@@ -350,6 +350,11 @@ While preparing the v2 slides we compared the 15 test references with our 435 tr
 - This comes from the official LOL v1 split. It can favour v2 (it may have learned the colours of these scenes); v1 learns no scenes.
   On the two unseen scenes v2 − v1-CB is +4.59 dB (179) and −2.47 dB (748): too few images for a conclusion.
 - Our random train/val split probably has the same property (not measured).
-- The presentation states this on the slide "Two reasons to read the v2 scores with care". The test scores are unchanged.
+- The slide about this was removed from the final deck; the conclusion slide still mentions the repeated scenes. The test scores are unchanged.
 
 **Open issue:** how much of the v2 gain remains on new scenes is unknown; a scene-disjoint test would answer it.
+
+## 2026-12-30 — Final upload
+- Now tracked in git as well: result images, the trained model (`checkpoints/v2_main.pt`), Kaggle outputs and the generated Kaggle script.
+- `presentation/slides.pdf`: final deck (23 slides); editable source in `presentation/source/`.
+- Not in git: the LOL dataset (`data/LOL/`, third-party) and the virtual environment.

@@ -1,0 +1,14 @@
+<section id="offset">
+<h2>Fix 2: an offset curve smooths the blotches</h2>
+<div style="display:flex;gap:16px">
+<div style="width:538px;display:flex;flex-direction:column;gap:8px"><img src="../img/f522_cb.jpg" alt="Whole photo after the offset curve, with much smoother black bags" style="width:538px;height:359px;object-fit:cover"><p class="hot">Offset curve: v1-CB, whole image</p></div>
+<div style="width:359px;display:flex;flex-direction:column;gap:8px"><img src="../img/v522_c.jpg" alt="Enlarged area with black and grey patches" style="width:359px;height:359px;object-fit:cover"><p class="cap">Enlarged: v1-C<br>17.56 dB, SSIM 0.535</p></div>
+<div style="width:359px;display:flex;flex-direction:column;gap:8px"><img src="../img/v522_cb.jpg" alt="Enlarged area, almost evenly dark" style="width:359px;height:359px;object-fit:cover"><p class="hot">Enlarged: v1-CB<br>17.70 dB, SSIM 0.627</p></div>
+<div style="width:359px;display:flex;flex-direction:column;gap:8px"><img src="../img/v522_gt.jpg" alt="Enlarged reference showing the fabric and label of the bag" style="width:359px;height:359px;object-fit:cover"><p class="cap">Enlarged: reference</p></div>
+</div>
+<div class="cols" style="margin-top:52px">
+<div class="cell"><h3>Remedy</h3><p class="soft">A small offset ε = 0.001 inside the curve makes the slope finite, so tiny differences near black stay small.</p></div>
+<div class="cell"><h3>Cost</h3><p class="soft">The offset darkens the whole image, so the target t was raised from 0.45 to 0.60. The average validation score still drops.</p></div>
+</div>
+<aside>We add a very small number inside the power function. This removes the infinite slope at zero, so black pixels and their neighbours stay close together. The bags are now much smoother, although a faint pattern is still visible. The scores under the enlarged areas are for the whole image. On this image the fix helps, but on average it costs 0.75 dB on the validation set compared with v1-C. We accept this because the blotches were the most visible flaw.</aside>
+</section>

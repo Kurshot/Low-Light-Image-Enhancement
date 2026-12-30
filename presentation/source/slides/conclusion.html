@@ -1,0 +1,13 @@
+<section id="conclusion" class="large">
+<h2>Conclusions</h2>
+<div class="cols">
+<div class="card key"><h3>v1, classical</h3><p>Gains 1.2 to 1.8 dB over the best baseline. Fast, explainable, no training. Limited by one brightness target and pale colours.</p></div>
+<div class="card key"><h3>v2, learned</h3><p>Gains about 3 dB more, with less noise and better colour. Slower, and it needs training pairs.</p></div>
+<div class="card"><h3>What we learned</h3><p>Scores alone can mislead. The grey colours, the blotches and the repeated scenes were all found by looking at the images.</p></div>
+</div>
+<div style="margin-top:72px;display:flex;flex-direction:column;gap:16px">
+<h3>Next step</h3>
+<p class="soft">Test both methods on photos of new scenes, to see how much of the v2 advantage remains.</p>
+</div>
+<aside>To summarise: the classical pipeline clearly beats the baselines, runs in about 36 milliseconds on a laptop and every step can be explained. The small neural network adds about 3 dB on the test set, with cleaner and more colourful results, but it is slower and needs training data. The most useful lesson was to look at the images. That is how we found the grey colours and the black blotches in v1, and also the scenes that repeat between training and test. The natural next step is a test on completely new scenes.</aside>
+</section>

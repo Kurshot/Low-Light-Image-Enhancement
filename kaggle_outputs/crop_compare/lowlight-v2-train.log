@@ -1,0 +1,235 @@
+[{"stream_name":"stdout","time":1.253305876,"data":"training images found in /kaggle/input/datasets/kursatsn/lol-v1-our485 (485 low images)\n"}
+,{"stream_name":"stdout","time":1.292459115,"data":"Wed Dec 30 06:56:54 2026       \n"}
+,{"stream_name":"stdout","time":1.292502058,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.292507982,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":1.2925118420000001,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.2925155799999999,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":1.292519193,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":1.292523435,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":1.292526978,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":1.346755275,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":1.34681615,"data":"| N/A   58C    P8             12W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":1.34683888,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":1.346843553,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.34684767,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":1.346851426,"data":"| N/A   61C    P8             12W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":1.346855524,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":1.346859526,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.347422505,"data":"\n"}
+,{"stream_name":"stdout","time":1.347429728,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.347433277,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":1.347438557,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":1.347445811,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":1.3474482349999999,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":1.3492712550000001,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":1.349285156,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.748227695,"data":"4 runs on 2 GPU(s)\n"}
+,{"stream_name":"stdout","time":1.755531873,"data":"\n"}
+,{"stream_name":"stdout","time":1.755561905,"data":"=== run crop128 ['train.crop_size=128', 'train.max_minutes=120'] on GPU 0\n"}
+,{"stream_name":"stdout","time":1.766981583,"data":"\n"}
+,{"stream_name":"stdout","time":1.767004249,"data":"=== run crop256 ['train.crop_size=256', 'train.max_minutes=120'] on GPU 1\n"}
+,{"stream_name":"stdout","time":110.729714323,"data":"[crop128] run crop128 | device cuda (amp True) | params 2,057,251\n"}
+,{"stream_name":"stdout","time":110.729745924,"data":"[crop256] run crop256 | device cuda (amp True) | params 2,057,251\n"}
+,{"stream_name":"stdout","time":110.729751366,"data":"[crop256] crop 256 | crops/image 15 | batch 15 | steps/epoch 435 | pixels/epoch 428 M | train images 435 | val images 50\n"}
+,{"stream_name":"stdout","time":110.729937687,"data":"[crop128] crop 128 | crops/image 59 | batch 61 | steps/epoch 420 | pixels/epoch 420 M | train images 435 | val images 50\n"}
+,{"stream_name":"stdout","time":187.425604648,"data":"[crop128] epoch   1 | train 0.2734 | val loss 0.2182 PSNR 18.46 SSIM 0.7830 | 76.7s  *\n"}
+,{"stream_name":"stdout","time":192.346104214,"data":"[crop256] epoch   1 | train 0.2746 | val loss 0.2173 PSNR 18.55 SSIM 0.7811 | 81.6s  *\n"}
+,{"stream_name":"stdout","time":252.621162567,"data":"[crop128] epoch   2 | train 0.2242 | val loss 0.1995 PSNR 19.09 SSIM 0.8032 | 65.2s  *\n"}
+,{"stream_name":"stdout","time":263.736633366,"data":"[crop256] epoch   2 | train 0.2166 | val loss 0.2312 PSNR 17.98 SSIM 0.7784 | 71.4s\n"}
+,{"stream_name":"stdout","time":318.224219377,"data":"[crop128] epoch   3 | train 0.2154 | val loss 0.2015 PSNR 19.40 SSIM 0.8045 | 65.6s\n"}
+,{"stream_name":"stdout","time":335.807135423,"data":"[crop256] epoch   3 | train 0.2075 | val loss 0.1987 PSNR 19.13 SSIM 0.8044 | 72.0s  *\n"}
+,{"stream_name":"stdout","time":383.629657306,"data":"[crop128] epoch   4 | train 0.2053 | val loss 0.1904 PSNR 19.87 SSIM 0.8179 | 65.4s  *\n"}
+,{"stream_name":"stdout","time":407.722584251,"data":"[crop256] epoch   4 | train 0.2003 | val loss 0.2064 PSNR 19.36 SSIM 0.7991 | 71.9s\n"}
+,{"stream_name":"stdout","time":449.152749702,"data":"[crop128] epoch   5 | train 0.2004 | val loss 0.1846 PSNR 20.14 SSIM 0.8219 | 65.5s  *\n"}
+,{"stream_name":"stdout","time":479.599794294,"data":"[crop256] epoch   5 | train 0.1925 | val loss 0.1945 PSNR 19.65 SSIM 0.8118 | 71.9s  *\n"}
+,{"stream_name":"stdout","time":514.729292629,"data":"[crop128] epoch   6 | train 0.1956 | val loss 0.1959 PSNR 19.71 SSIM 0.8181 | 65.6s\n"}
+,{"stream_name":"stdout","time":551.634162965,"data":"[crop256] epoch   6 | train 0.1890 | val loss 0.1858 PSNR 20.16 SSIM 0.8195 | 72.0s  *\n"}
+,{"stream_name":"stdout","time":580.162918475,"data":"[crop128] epoch   7 | train 0.1942 | val loss 0.2273 PSNR 18.48 SSIM 0.8033 | 65.4s\n"}
+,{"stream_name":"stdout","time":623.227237409,"data":"[crop256] epoch   7 | train 0.1859 | val loss 0.1788 PSNR 20.41 SSIM 0.8254 | 71.6s  *\n"}
+,{"stream_name":"stdout","time":645.54873857,"data":"[crop128] epoch   8 | train 0.1913 | val loss 0.2002 PSNR 19.35 SSIM 0.8207 | 65.4s\n"}
+,{"stream_name":"stdout","time":695.057685745,"data":"[crop256] epoch   8 | train 0.1837 | val loss 0.1777 PSNR 20.50 SSIM 0.8279 | 71.8s  *\n"}
+,{"stream_name":"stdout","time":710.990016262,"data":"[crop128] epoch   9 | train 0.1868 | val loss 0.2030 PSNR 19.10 SSIM 0.8228 | 65.4s\n"}
+,{"stream_name":"stdout","time":766.823526101,"data":"[crop256] epoch   9 | train 0.1796 | val loss 0.1860 PSNR 19.98 SSIM 0.8219 | 71.8s\n"}
+,{"stream_name":"stdout","time":776.411543252,"data":"[crop128] epoch  10 | train 0.1848 | val loss 0.1990 PSNR 19.26 SSIM 0.8258 | 65.4s\n"}
+,{"stream_name":"stdout","time":838.540832942,"data":"[crop256] epoch  10 | train 0.1774 | val loss 0.1742 PSNR 20.45 SSIM 0.8325 | 71.7s  *\n"}
+,{"stream_name":"stdout","time":841.846536056,"data":"[crop128] epoch  11 | train 0.1811 | val loss 0.1897 PSNR 19.52 SSIM 0.8313 | 65.4s\n"}
+,{"stream_name":"stdout","time":907.278302147,"data":"[crop128] epoch  12 | train 0.1795 | val loss 0.2183 PSNR 18.52 SSIM 0.8179 | 65.4s\n"}
+,{"stream_name":"stdout","time":910.367112889,"data":"[crop256] epoch  11 | train 0.1749 | val loss 0.1753 PSNR 20.19 SSIM 0.8332 | 71.8s\n"}
+,{"stream_name":"stdout","time":972.775318882,"data":"[crop128] epoch  13 | train 0.1766 | val loss 0.2084 PSNR 18.62 SSIM 0.8258 | 65.5s\n"}
+,{"stream_name":"stdout","time":982.265628624,"data":"[crop256] epoch  12 | train 0.1718 | val loss 0.1759 PSNR 20.35 SSIM 0.8344 | 71.9s\n"}
+,{"stream_name":"stdout","time":1038.415784427,"data":"[crop128] epoch  14 | train 0.1750 | val loss 0.1865 PSNR 19.63 SSIM 0.8401 | 65.6s\n"}
+,{"stream_name":"stdout","time":1054.44232123,"data":"[crop256] epoch  13 | train 0.1704 | val loss 0.1687 PSNR 20.60 SSIM 0.8415 | 72.2s  *\n"}
+,{"stream_name":"stdout","time":1104.236636601,"data":"[crop128] epoch  15 | train 0.1721 | val loss 0.2073 PSNR 18.55 SSIM 0.8289 | 65.8s\n"}
+,{"stream_name":"stdout","time":1104.237922593,"data":"[crop128] done: early stopping (no improvement for 10 epochs); best epoch 5, val PSNR 20.14 -\u003e /kaggle/working/checkpoints/v2_crop128.pt\n"}
+,{"stream_name":"stdout","time":1109.41038539,"data":"=== run crop128 finished with code 0 in 18.5 min\n"}
+,{"stream_name":"stdout","time":1109.410766661,"data":"\n"}
+,{"stream_name":"stdout","time":1109.411823587,"data":"=== run crop384 ['train.crop_size=384', 'train.max_minutes=120'] on GPU 0\n"}
+,{"stream_name":"stdout","time":1121.727340557,"data":"[crop384] run crop384 | device cuda (amp True) | params 2,057,251\n"}
+,{"stream_name":"stdout","time":1121.727385185,"data":"[crop384] crop 384 | crops/image 7 | batch 7 | steps/epoch 435 | pixels/epoch 449 M | train images 435 | val images 50\n"}
+,{"stream_name":"stdout","time":1126.422621671,"data":"[crop256] epoch  14 | train 0.1683 | val loss 0.1724 PSNR 20.26 SSIM 0.8402 | 72.0s\n"}
+,{"stream_name":"stdout","time":1196.716495011,"data":"[crop384] epoch   1 | train 0.2657 | val loss 0.2388 PSNR 18.21 SSIM 0.7576 | 75.0s  *\n"}
+,{"stream_name":"stdout","time":1198.366869932,"data":"[crop256] epoch  15 | train 0.1643 | val loss 0.1699 PSNR 20.48 SSIM 0.8430 | 71.9s\n"}
+,{"stream_name":"stdout","time":1267.172348687,"data":"[crop384] epoch   2 | train 0.2119 | val loss 0.2049 PSNR 18.91 SSIM 0.7924 | 70.4s  *\n"}
+,{"stream_name":"stdout","time":1270.288795473,"data":"[crop256] epoch  16 | train 0.1638 | val loss 0.1647 PSNR 20.71 SSIM 0.8461 | 71.9s  *\n"}
+,{"stream_name":"stdout","time":1338.068564292,"data":"[crop384] epoch   3 | train 0.2039 | val loss 0.2087 PSNR 18.93 SSIM 0.7941 | 70.9s\n"}
+,{"stream_name":"stdout","time":1342.21875343,"data":"[crop256] epoch  17 | train 0.1627 | val loss 0.1608 PSNR 20.96 SSIM 0.8475 | 71.9s  *\n"}
+,{"stream_name":"stdout","time":1409.36848927,"data":"[crop384] epoch   4 | train 0.1972 | val loss 0.1963 PSNR 19.58 SSIM 0.8058 | 71.3s  *\n"}
+,{"stream_name":"stdout","time":1414.559282216,"data":"[crop256] epoch  18 | train 0.1612 | val loss 0.1647 PSNR 20.61 SSIM 0.8483 | 72.3s\n"}
+,{"stream_name":"stdout","time":1480.911114047,"data":"[crop384] epoch   5 | train 0.1902 | val loss 0.1875 PSNR 20.08 SSIM 0.8133 | 71.5s  *\n"}
+,{"stream_name":"stdout","time":1486.747552811,"data":"[crop256] epoch  19 | train 0.1584 | val loss 0.1605 PSNR 21.04 SSIM 0.8511 | 72.2s  *\n"}
+,{"stream_name":"stdout","time":1552.372911171,"data":"[crop384] epoch   6 | train 0.1830 | val loss 0.1872 PSNR 20.12 SSIM 0.8134 | 71.4s  *\n"}
+,{"stream_name":"stdout","time":1558.809723063,"data":"[crop256] epoch  20 | train 0.1563 | val loss 0.1759 PSNR 20.42 SSIM 0.8411 | 72.1s\n"}
+,{"stream_name":"stdout","time":1624.116345395,"data":"[crop384] epoch   7 | train 0.1799 | val loss 0.1791 PSNR 20.42 SSIM 0.8220 | 71.7s  *\n"}
+,{"stream_name":"stdout","time":1631.329832996,"data":"[crop256] epoch  21 | train 0.1563 | val loss 0.1589 PSNR 21.06 SSIM 0.8531 | 72.5s  *\n"}
+,{"stream_name":"stdout","time":1695.653007029,"data":"[crop384] epoch   8 | train 0.1773 | val loss 0.1783 PSNR 20.54 SSIM 0.8233 | 71.5s  *\n"}
+,{"stream_name":"stdout","time":1703.334778396,"data":"[crop256] epoch  22 | train 0.1539 | val loss 0.1539 PSNR 21.23 SSIM 0.8557 | 72.0s  *\n"}
+,{"stream_name":"stdout","time":1766.991930672,"data":"[crop384] epoch   9 | train 0.1746 | val loss 0.1723 PSNR 20.84 SSIM 0.8272 | 71.3s  *\n"}
+,{"stream_name":"stdout","time":1775.157359179,"data":"[crop256] epoch  23 | train 0.1520 | val loss 0.1550 PSNR 21.11 SSIM 0.8551 | 71.8s\n"}
+,{"stream_name":"stdout","time":1838.143085624,"data":"[crop384] epoch  10 | train 0.1739 | val loss 0.1731 PSNR 20.77 SSIM 0.8258 | 71.2s\n"}
+,{"stream_name":"stdout","time":1846.666432526,"data":"[crop256] epoch  24 | train 0.1506 | val loss 0.1559 PSNR 21.09 SSIM 0.8571 | 71.5s\n"}
+,{"stream_name":"stdout","time":1909.327606579,"data":"[crop384] epoch  11 | train 0.1714 | val loss 0.1732 PSNR 20.63 SSIM 0.8293 | 71.2s\n"}
+,{"stream_name":"stdout","time":1918.219660434,"data":"[crop256] epoch  25 | train 0.1475 | val loss 0.1634 PSNR 20.86 SSIM 0.8534 | 71.6s\n"}
+,{"stream_name":"stdout","time":1980.991843658,"data":"[crop384] epoch  12 | train 0.1682 | val loss 0.1680 PSNR 20.78 SSIM 0.8334 | 71.6s  *\n"}
+,{"stream_name":"stdout","time":1990.005345589,"data":"[crop256] epoch  26 | train 0.1481 | val loss 0.1568 PSNR 21.15 SSIM 0.8572 | 71.8s\n"}
+,{"stream_name":"stdout","time":2053.142045527,"data":"[crop384] epoch  13 | train 0.1655 | val loss 0.1708 PSNR 20.70 SSIM 0.8343 | 72.2s\n"}
+,{"stream_name":"stdout","time":2062.218567881,"data":"[crop256] epoch  27 | train 0.1457 | val loss 0.1595 PSNR 21.15 SSIM 0.8527 | 72.2s\n"}
+,{"stream_name":"stdout","time":2124.972750212,"data":"[crop384] epoch  14 | train 0.1642 | val loss 0.1796 PSNR 20.46 SSIM 0.8277 | 71.8s\n"}
+,{"stream_name":"stdout","time":2134.314934324,"data":"[crop256] epoch  28 | train 0.1444 | val loss 0.1550 PSNR 21.47 SSIM 0.8562 | 72.1s\n"}
+,{"stream_name":"stdout","time":2196.478412484,"data":"[crop384] epoch  15 | train 0.1613 | val loss 0.1638 PSNR 20.98 SSIM 0.8412 | 71.5s  *\n"}
+,{"stream_name":"stdout","time":2206.008728372,"data":"[crop256] epoch  29 | train 0.1444 | val loss 0.1619 PSNR 21.01 SSIM 0.8530 | 71.7s\n"}
+,{"stream_name":"stdout","time":2267.553111226,"data":"[crop384] epoch  16 | train 0.1597 | val loss 0.1643 PSNR 21.06 SSIM 0.8422 | 71.1s\n"}
+,{"stream_name":"stdout","time":2277.515376768,"data":"[crop256] epoch  30 | train 0.1420 | val loss 0.1575 PSNR 21.19 SSIM 0.8577 | 71.5s\n"}
+,{"stream_name":"stdout","time":2338.870230095,"data":"[crop384] epoch  17 | train 0.1563 | val loss 0.1600 PSNR 21.03 SSIM 0.8462 | 71.3s  *\n"}
+,{"stream_name":"stdout","time":2349.172493192,"data":"[crop256] epoch  31 | train 0.1400 | val loss 0.1649 PSNR 20.77 SSIM 0.8553 | 71.7s\n"}
+,{"stream_name":"stdout","time":2410.400594302,"data":"[crop384] epoch  18 | train 0.1554 | val loss 0.1602 PSNR 21.23 SSIM 0.8444 | 71.5s\n"}
+,{"stream_name":"stdout","time":2421.378797262,"data":"[crop256] epoch  32 | train 0.1389 | val loss 0.1516 PSNR 21.57 SSIM 0.8615 | 72.2s  *\n"}
+,{"stream_name":"stdout","time":2481.952586473,"data":"[crop384] epoch  19 | train 0.1532 | val loss 0.1602 PSNR 21.06 SSIM 0.8476 | 71.6s\n"}
+,{"stream_name":"stdout","time":2493.328422453,"data":"[crop256] epoch  33 | train 0.1380 | val loss 0.1587 PSNR 21.14 SSIM 0.8583 | 71.9s\n"}
+,{"stream_name":"stdout","time":2553.757904606,"data":"[crop384] epoch  20 | train 0.1518 | val loss 0.1627 PSNR 20.88 SSIM 0.8486 | 71.8s\n"}
+,{"stream_name":"stdout","time":2565.648956246,"data":"[crop256] epoch  34 | train 0.1361 | val loss 0.1590 PSNR 21.16 SSIM 0.8574 | 72.3s\n"}
+,{"stream_name":"stdout","time":2625.549613736,"data":"[crop384] epoch  21 | train 0.1514 | val loss 0.1693 PSNR 20.65 SSIM 0.8425 | 71.8s\n"}
+,{"stream_name":"stdout","time":2637.996326404,"data":"[crop256] epoch  35 | train 0.1351 | val loss 0.1527 PSNR 21.39 SSIM 0.8625 | 72.3s\n"}
+,{"stream_name":"stdout","time":2697.072366798,"data":"[crop384] epoch  22 | train 0.1503 | val loss 0.1604 PSNR 20.76 SSIM 0.8503 | 71.5s\n"}
+,{"stream_name":"stdout","time":2709.81823535,"data":"[crop256] epoch  36 | train 0.1342 | val loss 0.1492 PSNR 21.89 SSIM 0.8637 | 71.8s  *\n"}
+,{"stream_name":"stdout","time":2768.506310283,"data":"[crop384] epoch  23 | train 0.1471 | val loss 0.1605 PSNR 21.02 SSIM 0.8500 | 71.4s\n"}
+,{"stream_name":"stdout","time":2781.569087945,"data":"[crop256] epoch  37 | train 0.1330 | val loss 0.1559 PSNR 21.45 SSIM 0.8590 | 71.8s\n"}
+,{"stream_name":"stdout","time":2840.246486963,"data":"[crop384] epoch  24 | train 0.1471 | val loss 0.1570 PSNR 21.14 SSIM 0.8544 | 71.7s  *\n"}
+,{"stream_name":"stdout","time":2853.618193205,"data":"[crop256] epoch  38 | train 0.1299 | val loss 0.1533 PSNR 21.83 SSIM 0.8616 | 72.0s\n"}
+,{"stream_name":"stdout","time":2912.55698479,"data":"[crop384] epoch  25 | train 0.1473 | val loss 0.1583 PSNR 21.01 SSIM 0.8533 | 72.3s\n"}
+,{"stream_name":"stdout","time":2925.929702695,"data":"[crop256] epoch  39 | train 0.1294 | val loss 0.1603 PSNR 21.17 SSIM 0.8575 | 72.3s\n"}
+,{"stream_name":"stdout","time":2984.357478745,"data":"[crop384] epoch  26 | train 0.1455 | val loss 0.1628 PSNR 20.93 SSIM 0.8497 | 71.8s\n"}
+,{"stream_name":"stdout","time":2997.948124467,"data":"[crop256] epoch  40 | train 0.1277 | val loss 0.1474 PSNR 21.97 SSIM 0.8620 | 72.0s  *\n"}
+,{"stream_name":"stdout","time":3055.767032493,"data":"[crop384] epoch  27 | train 0.1446 | val loss 0.1566 PSNR 21.10 SSIM 0.8551 | 71.4s  *\n"}
+,{"stream_name":"stdout","time":3069.831091246,"data":"[crop256] epoch  41 | train 0.1271 | val loss 0.1539 PSNR 21.69 SSIM 0.8613 | 71.9s\n"}
+,{"stream_name":"stdout","time":3127.037616327,"data":"[crop384] epoch  28 | train 0.1434 | val loss 0.1564 PSNR 21.01 SSIM 0.8553 | 71.3s  *\n"}
+,{"stream_name":"stdout","time":3141.406319896,"data":"[crop256] epoch  42 | train 0.1269 | val loss 0.1512 PSNR 21.53 SSIM 0.8643 | 71.6s\n"}
+,{"stream_name":"stdout","time":3198.418323154,"data":"[crop384] epoch  29 | train 0.1425 | val loss 0.1548 PSNR 21.43 SSIM 0.8555 | 71.4s  *\n"}
+,{"stream_name":"stdout","time":3213.558031054,"data":"[crop256] epoch  43 | train 0.1252 | val loss 0.1512 PSNR 21.84 SSIM 0.8626 | 72.2s\n"}
+,{"stream_name":"stdout","time":3270.292045753,"data":"[crop384] epoch  30 | train 0.1413 | val loss 0.1525 PSNR 21.41 SSIM 0.8579 | 71.9s  *\n"}
+,{"stream_name":"stdout","time":3285.992611783,"data":"[crop256] epoch  44 | train 0.1237 | val loss 0.1483 PSNR 21.99 SSIM 0.8630 | 72.4s\n"}
+,{"stream_name":"stdout","time":3342.061900713,"data":"[crop384] epoch  31 | train 0.1405 | val loss 0.1491 PSNR 21.39 SSIM 0.8595 | 71.7s  *\n"}
+,{"stream_name":"stdout","time":3358.215653592,"data":"[crop256] epoch  45 | train 0.1220 | val loss 0.1678 PSNR 20.82 SSIM 0.8556 | 72.2s\n"}
+,{"stream_name":"stdout","time":3413.612165963,"data":"[crop384] epoch  32 | train 0.1406 | val loss 0.1594 PSNR 21.11 SSIM 0.8534 | 71.6s\n"}
+,{"stream_name":"stdout","time":3430.202274079,"data":"[crop256] epoch  46 | train 0.1209 | val loss 0.1505 PSNR 21.71 SSIM 0.8641 | 72.0s\n"}
+,{"stream_name":"stdout","time":3485.122791374,"data":"[crop384] epoch  33 | train 0.1368 | val loss 0.1434 PSNR 21.90 SSIM 0.8624 | 71.5s  *\n"}
+,{"stream_name":"stdout","time":3501.971398843,"data":"[crop256] epoch  47 | train 0.1198 | val loss 0.1506 PSNR 21.81 SSIM 0.8619 | 71.8s\n"}
+,{"stream_name":"stdout","time":3556.542182714,"data":"[crop384] epoch  34 | train 0.1363 | val loss 0.1488 PSNR 21.67 SSIM 0.8611 | 71.4s\n"}
+,{"stream_name":"stdout","time":3573.670658126,"data":"[crop256] epoch  48 | train 0.1194 | val loss 0.1530 PSNR 21.78 SSIM 0.8621 | 71.7s\n"}
+,{"stream_name":"stdout","time":3628.357407999,"data":"[crop384] epoch  35 | train 0.1360 | val loss 0.1494 PSNR 21.81 SSIM 0.8595 | 71.8s\n"}
+,{"stream_name":"stdout","time":3645.872430736,"data":"[crop256] epoch  49 | train 0.1191 | val loss 0.1640 PSNR 21.22 SSIM 0.8556 | 72.2s\n"}
+,{"stream_name":"stdout","time":3700.656015685,"data":"[crop384] epoch  36 | train 0.1338 | val loss 0.1416 PSNR 22.19 SSIM 0.8655 | 72.3s  *\n"}
+,{"stream_name":"stdout","time":3717.882584798,"data":"[crop256] epoch  50 | train 0.1181 | val loss 0.1582 PSNR 21.25 SSIM 0.8605 | 72.0s\n"}
+,{"stream_name":"stdout","time":3717.883965613,"data":"[crop256] done: early stopping (no improvement for 10 epochs); best epoch 40, val PSNR 21.97 -\u003e /kaggle/working/checkpoints/v2_crop256.pt\n"}
+,{"stream_name":"stdout","time":3719.36441051,"data":"=== run crop256 finished with code 0 in 62.0 min\n"}
+,{"stream_name":"stdout","time":3719.364658747,"data":"\n"}
+,{"stream_name":"stdout","time":3719.36468588,"data":"=== run full ['train.crop_size=full', 'train.max_minutes=120'] on GPU 1\n"}
+,{"stream_name":"stdout","time":3732.307940076,"data":"[full] run full | device cuda (amp True) | params 2,057,251\n"}
+,{"stream_name":"stdout","time":3732.307969483,"data":"[full] crop full | crops/image 4 | batch 4 | steps/epoch 435 | pixels/epoch 418 M | train images 435 | val images 50\n"}
+,{"stream_name":"stdout","time":3773.918557413,"data":"[crop384] epoch  37 | train 0.1321 | val loss 0.1392 PSNR 22.39 SSIM 0.8665 | 73.2s  *\n"}
+,{"stream_name":"stdout","time":3807.229872476,"data":"[full] epoch   1 | train 0.2804 | val loss 0.2754 PSNR 17.19 SSIM 0.7246 | 74.9s  *\n"}
+,{"stream_name":"stdout","time":3847.178479045,"data":"[crop384] epoch  38 | train 0.1309 | val loss 0.1397 PSNR 22.24 SSIM 0.8671 | 73.3s\n"}
+,{"stream_name":"stdout","time":3878.209874206,"data":"[full] epoch   2 | train 0.2259 | val loss 0.2353 PSNR 17.94 SSIM 0.7721 | 71.0s  *\n"}
+,{"stream_name":"stdout","time":3920.358471473,"data":"[crop384] epoch  39 | train 0.1310 | val loss 0.1442 PSNR 22.08 SSIM 0.8625 | 73.2s\n"}
+,{"stream_name":"stdout","time":3949.057855431,"data":"[full] epoch   3 | train 0.2131 | val loss 0.2036 PSNR 18.91 SSIM 0.7929 | 70.8s  *\n"}
+,{"stream_name":"stdout","time":3992.40983754,"data":"[crop384] epoch  40 | train 0.1296 | val loss 0.1422 PSNR 22.26 SSIM 0.8655 | 72.1s\n"}
+,{"stream_name":"stdout","time":4019.49579816,"data":"[full] epoch   4 | train 0.2031 | val loss 0.2047 PSNR 18.85 SSIM 0.7986 | 70.4s\n"}
+,{"stream_name":"stdout","time":4064.003744954,"data":"[crop384] epoch  41 | train 0.1281 | val loss 0.1421 PSNR 22.16 SSIM 0.8652 | 71.6s\n"}
+,{"stream_name":"stdout","time":4089.862666779,"data":"[full] epoch   5 | train 0.1978 | val loss 0.2008 PSNR 19.05 SSIM 0.8013 | 70.4s  *\n"}
+,{"stream_name":"stdout","time":4135.461662253,"data":"[crop384] epoch  42 | train 0.1255 | val loss 0.1388 PSNR 22.38 SSIM 0.8684 | 71.4s  *\n"}
+,{"stream_name":"stdout","time":4160.410665302,"data":"[full] epoch   6 | train 0.1925 | val loss 0.1937 PSNR 19.56 SSIM 0.8068 | 70.5s  *\n"}
+,{"stream_name":"stdout","time":4206.83292041,"data":"[crop384] epoch  43 | train 0.1249 | val loss 0.1400 PSNR 22.15 SSIM 0.8693 | 71.4s\n"}
+,{"stream_name":"stdout","time":4230.957123621,"data":"[full] epoch   7 | train 0.1865 | val loss 0.1838 PSNR 20.13 SSIM 0.8170 | 70.5s  *\n"}
+,{"stream_name":"stdout","time":4278.125842635,"data":"[crop384] epoch  44 | train 0.1230 | val loss 0.1328 PSNR 23.08 SSIM 0.8709 | 71.3s  *\n"}
+,{"stream_name":"stdout","time":4301.372568925,"data":"[full] epoch   8 | train 0.1816 | val loss 0.1766 PSNR 20.58 SSIM 0.8203 | 70.4s  *\n"}
+,{"stream_name":"stdout","time":4349.61260545,"data":"[crop384] epoch  45 | train 0.1238 | val loss 0.1454 PSNR 22.07 SSIM 0.8647 | 71.5s\n"}
+,{"stream_name":"stdout","time":4372.249597897,"data":"[full] epoch   9 | train 0.1770 | val loss 0.1827 PSNR 20.28 SSIM 0.8162 | 70.9s\n"}
+,{"stream_name":"stdout","time":4421.325516614,"data":"[crop384] epoch  46 | train 0.1228 | val loss 0.1514 PSNR 21.68 SSIM 0.8600 | 71.7s\n"}
+,{"stream_name":"stdout","time":4442.906587475,"data":"[full] epoch  10 | train 0.1750 | val loss 0.2011 PSNR 19.26 SSIM 0.8091 | 70.7s\n"}
+,{"stream_name":"stdout","time":4492.965909093,"data":"[crop384] epoch  47 | train 0.1204 | val loss 0.1391 PSNR 22.50 SSIM 0.8691 | 71.6s\n"}
+,{"stream_name":"stdout","time":4513.724799051,"data":"[full] epoch  11 | train 0.1742 | val loss 0.1769 PSNR 20.57 SSIM 0.8248 | 70.8s\n"}
+,{"stream_name":"stdout","time":4564.696271508,"data":"[crop384] epoch  48 | train 0.1187 | val loss 0.1438 PSNR 22.45 SSIM 0.8650 | 71.7s\n"}
+,{"stream_name":"stdout","time":4584.533816183,"data":"[full] epoch  12 | train 0.1714 | val loss 0.1751 PSNR 20.33 SSIM 0.8272 | 70.8s  *\n"}
+,{"stream_name":"stdout","time":4636.416609476,"data":"[crop384] epoch  49 | train 0.1178 | val loss 0.1346 PSNR 22.76 SSIM 0.8711 | 71.7s\n"}
+,{"stream_name":"stdout","time":4655.392789834,"data":"[full] epoch  13 | train 0.1680 | val loss 0.1732 PSNR 20.74 SSIM 0.8266 | 70.8s  *\n"}
+,{"stream_name":"stdout","time":4707.982237918,"data":"[crop384] epoch  50 | train 0.1188 | val loss 0.1497 PSNR 21.76 SSIM 0.8631 | 71.6s\n"}
+,{"stream_name":"stdout","time":4726.057199997,"data":"[full] epoch  14 | train 0.1689 | val loss 0.1732 PSNR 20.44 SSIM 0.8294 | 70.7s\n"}
+,{"stream_name":"stdout","time":4779.426728871,"data":"[crop384] epoch  51 | train 0.1158 | val loss 0.1405 PSNR 22.95 SSIM 0.8666 | 71.4s\n"}
+,{"stream_name":"stdout","time":4796.55858331,"data":"[full] epoch  15 | train 0.1642 | val loss 0.1695 PSNR 20.75 SSIM 0.8331 | 70.5s  *\n"}
+,{"stream_name":"stdout","time":4850.844543625,"data":"[crop384] epoch  52 | train 0.1150 | val loss 0.1343 PSNR 22.83 SSIM 0.8728 | 71.4s\n"}
+,{"stream_name":"stdout","time":4867.21211157,"data":"[full] epoch  16 | train 0.1631 | val loss 0.1643 PSNR 20.87 SSIM 0.8381 | 70.6s  *\n"}
+,{"stream_name":"stdout","time":4922.490721736,"data":"[crop384] epoch  53 | train 0.1143 | val loss 0.1394 PSNR 22.48 SSIM 0.8692 | 71.6s\n"}
+,{"stream_name":"stdout","time":4938.038444557,"data":"[full] epoch  17 | train 0.1632 | val loss 0.1754 PSNR 20.33 SSIM 0.8331 | 70.8s\n"}
+,{"stream_name":"stdout","time":4994.287255425,"data":"[crop384] epoch  54 | train 0.1126 | val loss 0.1377 PSNR 22.76 SSIM 0.8693 | 71.8s\n"}
+,{"stream_name":"stdout","time":4994.288544142,"data":"[crop384] done: early stopping (no improvement for 10 epochs); best epoch 44, val PSNR 23.08 -\u003e /kaggle/working/checkpoints/v2_crop384.pt\n"}
+,{"stream_name":"stdout","time":4995.609746988,"data":"=== run crop384 finished with code 0 in 64.8 min\n"}
+,{"stream_name":"stdout","time":5008.819510623,"data":"[full] epoch  18 | train 0.1602 | val loss 0.1688 PSNR 20.88 SSIM 0.8363 | 70.8s\n"}
+,{"stream_name":"stdout","time":5079.273840428,"data":"[full] epoch  19 | train 0.1587 | val loss 0.1651 PSNR 20.60 SSIM 0.8436 | 70.5s\n"}
+,{"stream_name":"stdout","time":5149.374236172,"data":"[full] epoch  20 | train 0.1564 | val loss 0.1626 PSNR 20.98 SSIM 0.8445 | 70.1s  *\n"}
+,{"stream_name":"stdout","time":5219.144794883,"data":"[full] epoch  21 | train 0.1557 | val loss 0.1640 PSNR 20.90 SSIM 0.8421 | 69.8s\n"}
+,{"stream_name":"stdout","time":5288.922121189,"data":"[full] epoch  22 | train 0.1545 | val loss 0.1646 PSNR 20.88 SSIM 0.8453 | 69.8s\n"}
+,{"stream_name":"stdout","time":5359.040725983,"data":"[full] epoch  23 | train 0.1533 | val loss 0.1621 PSNR 20.94 SSIM 0.8473 | 70.1s  *\n"}
+,{"stream_name":"stdout","time":5428.97772343,"data":"[full] epoch  24 | train 0.1529 | val loss 0.1589 PSNR 21.18 SSIM 0.8496 | 69.9s  *\n"}
+,{"stream_name":"stdout","time":5499.136878093,"data":"[full] epoch  25 | train 0.1495 | val loss 0.1681 PSNR 20.77 SSIM 0.8430 | 70.2s\n"}
+,{"stream_name":"stdout","time":5569.51133312,"data":"[full] epoch  26 | train 0.1507 | val loss 0.1598 PSNR 21.01 SSIM 0.8494 | 70.4s\n"}
+,{"stream_name":"stdout","time":5639.976536858,"data":"[full] epoch  27 | train 0.1500 | val loss 0.1693 PSNR 20.67 SSIM 0.8432 | 70.5s\n"}
+,{"stream_name":"stdout","time":5710.365217074,"data":"[full] epoch  28 | train 0.1473 | val loss 0.1573 PSNR 21.15 SSIM 0.8493 | 70.4s  *\n"}
+,{"stream_name":"stdout","time":5780.571252834,"data":"[full] epoch  29 | train 0.1470 | val loss 0.1538 PSNR 21.53 SSIM 0.8537 | 70.2s  *\n"}
+,{"stream_name":"stdout","time":5851.154421999,"data":"[full] epoch  30 | train 0.1440 | val loss 0.1572 PSNR 21.33 SSIM 0.8535 | 70.6s\n"}
+,{"stream_name":"stdout","time":5921.912071184,"data":"[full] epoch  31 | train 0.1432 | val loss 0.1617 PSNR 21.04 SSIM 0.8505 | 70.8s\n"}
+,{"stream_name":"stdout","time":5992.169752055,"data":"[full] epoch  32 | train 0.1414 | val loss 0.1626 PSNR 21.15 SSIM 0.8488 | 70.3s\n"}
+,{"stream_name":"stdout","time":6062.333175615,"data":"[full] epoch  33 | train 0.1412 | val loss 0.1553 PSNR 21.35 SSIM 0.8546 | 70.2s\n"}
+,{"stream_name":"stdout","time":6132.620334662,"data":"[full] epoch  34 | train 0.1373 | val loss 0.1592 PSNR 21.25 SSIM 0.8527 | 70.3s\n"}
+,{"stream_name":"stdout","time":6202.934121713,"data":"[full] epoch  35 | train 0.1371 | val loss 0.1541 PSNR 21.41 SSIM 0.8562 | 70.3s\n"}
+,{"stream_name":"stdout","time":6273.128271728,"data":"[full] epoch  36 | train 0.1359 | val loss 0.1641 PSNR 20.79 SSIM 0.8501 | 70.2s\n"}
+,{"stream_name":"stdout","time":6343.368120125,"data":"[full] epoch  37 | train 0.1354 | val loss 0.1568 PSNR 21.29 SSIM 0.8545 | 70.2s\n"}
+,{"stream_name":"stdout","time":6413.582575056,"data":"[full] epoch  38 | train 0.1332 | val loss 0.1537 PSNR 21.24 SSIM 0.8578 | 70.2s  *\n"}
+,{"stream_name":"stdout","time":6483.80069803,"data":"[full] epoch  39 | train 0.1313 | val loss 0.1562 PSNR 21.13 SSIM 0.8567 | 70.2s\n"}
+,{"stream_name":"stdout","time":6554.067863157,"data":"[full] epoch  40 | train 0.1305 | val loss 0.1499 PSNR 21.66 SSIM 0.8593 | 70.3s  *\n"}
+,{"stream_name":"stdout","time":6624.52451668,"data":"[full] epoch  41 | train 0.1295 | val loss 0.1501 PSNR 21.79 SSIM 0.8585 | 70.5s\n"}
+,{"stream_name":"stdout","time":6695.232842385,"data":"[full] epoch  42 | train 0.1280 | val loss 0.1527 PSNR 21.57 SSIM 0.8589 | 70.7s\n"}
+,{"stream_name":"stdout","time":6765.167578565,"data":"[full] epoch  43 | train 0.1276 | val loss 0.1496 PSNR 21.99 SSIM 0.8585 | 69.9s  *\n"}
+,{"stream_name":"stdout","time":6835.193783764,"data":"[full] epoch  44 | train 0.1260 | val loss 0.1659 PSNR 20.77 SSIM 0.8508 | 70.0s\n"}
+,{"stream_name":"stdout","time":6905.398532164,"data":"[full] epoch  45 | train 0.1249 | val loss 0.1528 PSNR 21.64 SSIM 0.8596 | 70.2s\n"}
+,{"stream_name":"stdout","time":6975.938958474,"data":"[full] epoch  46 | train 0.1253 | val loss 0.1473 PSNR 22.01 SSIM 0.8631 | 70.5s  *\n"}
+,{"stream_name":"stdout","time":7046.39410411,"data":"[full] epoch  47 | train 0.1231 | val loss 0.1541 PSNR 21.67 SSIM 0.8587 | 70.5s\n"}
+,{"stream_name":"stdout","time":7116.709607646,"data":"[full] epoch  48 | train 0.1197 | val loss 0.1553 PSNR 21.59 SSIM 0.8586 | 70.3s\n"}
+,{"stream_name":"stdout","time":7186.972961078,"data":"[full] epoch  49 | train 0.1209 | val loss 0.1464 PSNR 22.04 SSIM 0.8627 | 70.2s  *\n"}
+,{"stream_name":"stdout","time":7257.281466899,"data":"[full] epoch  50 | train 0.1209 | val loss 0.1524 PSNR 21.64 SSIM 0.8607 | 70.3s\n"}
+,{"stream_name":"stdout","time":7327.63275349,"data":"[full] epoch  51 | train 0.1180 | val loss 0.1579 PSNR 21.37 SSIM 0.8546 | 70.4s\n"}
+,{"stream_name":"stdout","time":7398.10668297,"data":"[full] epoch  52 | train 0.1182 | val loss 0.1533 PSNR 21.75 SSIM 0.8601 | 70.5s\n"}
+,{"stream_name":"stdout","time":7468.465985239,"data":"[full] epoch  53 | train 0.1171 | val loss 0.1517 PSNR 21.77 SSIM 0.8614 | 70.4s\n"}
+,{"stream_name":"stdout","time":7538.8433196,"data":"[full] epoch  54 | train 0.1154 | val loss 0.1590 PSNR 21.26 SSIM 0.8562 | 70.4s\n"}
+,{"stream_name":"stdout","time":7609.190507161,"data":"[full] epoch  55 | train 0.1150 | val loss 0.1510 PSNR 21.86 SSIM 0.8616 | 70.3s\n"}
+,{"stream_name":"stdout","time":7679.532578975,"data":"[full] epoch  56 | train 0.1175 | val loss 0.1561 PSNR 21.29 SSIM 0.8601 | 70.3s\n"}
+,{"stream_name":"stdout","time":7749.804614154,"data":"[full] epoch  57 | train 0.1149 | val loss 0.1473 PSNR 21.96 SSIM 0.8650 | 70.3s\n"}
+,{"stream_name":"stdout","time":7820.069228825,"data":"[full] epoch  58 | train 0.1110 | val loss 0.1485 PSNR 21.96 SSIM 0.8635 | 70.3s\n"}
+,{"stream_name":"stdout","time":7890.407310227,"data":"[full] epoch  59 | train 0.1120 | val loss 0.1514 PSNR 21.85 SSIM 0.8621 | 70.3s\n"}
+,{"stream_name":"stdout","time":7890.408726878,"data":"[full] done: early stopping (no improvement for 10 epochs); best epoch 49, val PSNR 22.04 -\u003e /kaggle/working/checkpoints/v2_full.pt\n"}
+,{"stream_name":"stdout","time":7891.486091953,"data":"=== run full finished with code 0 in 69.5 min\n"}
+,{"stream_name":"stderr","time":7893.813796592,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":7893.813842024,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":7894.108368667,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":7894.108417132,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":7895.027458058,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":7896.07380458,"data":"[NbConvertApp] Writing 320646 bytes to __results__.html\n"}
+]

@@ -1,0 +1,10 @@
+<section id="steps" class="night">
+<h2>One photo, step by step</h2>
+<div class="row">
+<div class="cell"><img src="../img/t665_in.jpg" alt="Almost black photo of a control desk" style="width:544px;height:296px;object-fit:cover"><p class="cap">1. Input</p></div><div class="cell"><img src="../img/st665_g.jpg" alt="Bright but flat and grey version" style="width:544px;height:296px;object-fit:cover"><p class="cap">2. Denoising and gamma curve: brightness</p></div><div class="cell"><img src="../img/st665_cl.jpg" alt="Grey version with stronger contrast" style="width:544px;height:296px;object-fit:cover"><p class="cap">3. CLAHE: contrast</p></div>
+</div>
+<div class="row" style="margin-top:24px">
+<div class="cell"><img src="../img/t665_cb.jpg" alt="Final result with yellow digits and some colour" style="width:544px;height:296px;object-fit:cover"><p class="hot">4. Chroma gain: colour. Final v1-CB, 20.76 dB</p></div><div class="cell"><img src="../img/t665_gt.jpg" alt="Reference with warm orange light" style="width:544px;height:296px;object-fit:cover"><p class="cap">Reference (test image #665)</p></div><div class="cell" style="justify-content:center"><h3>Each step adds one thing</h3><p class="soft">Brightness first, then contrast, then colour. The warm light of the scene is only partly recovered.</p></div>
+</div>
+<aside>Here we follow one test image through the final method. The input is almost black. Denoising and the gamma curve bring back the brightness, but the picture is flat and grey. CLAHE increases the contrast. The chroma gain then brings back colour, for example in the yellow digits on the display. The next slides explain why the chroma gain and a special form of the gamma curve were needed.</aside>
+</section>
