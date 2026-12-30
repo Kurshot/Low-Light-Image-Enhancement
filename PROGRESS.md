@@ -309,3 +309,37 @@ experiment: 128 / 256 / 384 crops and full images will be compared on val in Pha
 - After only 3 epochs (~4 min) the 256-crop model is already at the level of v1 on val (v1_fixed_blotch: 19.18 / 0.783; note: torch SSIM uses
   'valid' windows, final numbers will come from `evaluate.py`).
 - Equal pixel budget → equal epoch time (~72 s) for crop and full runs, as intended.
+
+## 2026-12-30 — Phase 6 (part 2): crop-size comparison on Kaggle (validation only)
+Four runs, identical settings except the crop size; 2 in parallel, one per T4 (`scripts/kaggle_build_kernel.py` now starts one worker per GPU).
+All four stopped by early stopping (patience 10). Logs → `results/v2_runs/{crop128,crop256,crop384,full}_*`.
+Scores below: 50 val images, computed locally with `src/evaluation.py` (same code as v1).
+
+| run | epochs (best) | minutes | PSNR | SSIM |
+|---|---|---|---|---|
+| crop 128 | 15 (5) | 17 | 20.14 | 0.822 |
+| crop 256 | 50 (40) | 60 | 21.97 | 0.862 |
+| **crop 384** | 54 (44) | 65 | **23.08** | **0.871** |
+| full images | 59 (49) | 69 | 22.04 | 0.863 |
+| v1_fixed (v1-C) | – | – | 19.93 | 0.800 |
+| v1_fixed_blotch (v1-CB) | – | – | 19.18 | 0.783 |
+
+- crop 384 is best. Mean paired PSNR difference (± standard error over images): +1.11 ± 0.51 vs. 256 (better on 34/50),
+  +1.04 ± 0.56 vs. full (30/50), +3.90 ± 0.75 vs. v1-CB (43/50).
+- Caveats: one seed per setting; val PSNR moves by about 1 dB between epochs, and the best epoch is selected on the same val images.
+  The lead of 384 over 256/full is therefore likely but not certain. crop 128 stopped after 15 epochs and may be under-trained.
+- Visual check of 5 val images (`results/figures/v2_crop_compare_val.png`): v2 has less noise and better colours than v1-CB; remaining errors are
+  mostly global brightness (e.g. 141, 469: output brighter than the reference) and slight smoothing of fine detail.
+- GPU quota after the runs: 2.19 h of 30 h used this week.
+
+**Open issue:** None (v2 registered below).
+
+## 2026-12-30 — Phase 6 (part 3): main v2 model and single test run
+- User decision: crop 384 is the main v2 model → `checkpoints/v2_main.pt` (git-ignored; copy of `v2_crop384.pt`, sha256 starts with 8ceacce32994).
+- `v2` registered in `src/methods/__init__.py` (PyTorch is imported only when v2 is used). `evaluate.py --method v2 --split val` reproduces 23.08 / 0.871.
+- Single test run (eval15, 15 images), after all settings were fixed: **21.53 ± 3.71 dB / 0.832 ± 0.080**, 655 ms/image on the laptop CPU.
+- Paired PSNR difference on test (± standard error): +2.94 ± 1.23 dB vs. v1_fixed_blotch (better on 10/15, SSIM better on 15/15);
+  +2.83 ± 1.19 dB vs. v1_fixed (12/15, SSIM 14/15).
+- v2 has lower PSNR than v1_fixed_blotch on 547, 748, 1, 22 and 493; largest loss 547 (14.91 vs. 21.48 dB).
+- Test is about 1.6 dB below val, as expected: 15 different images, and the checkpoint and crop size were selected on val.
+- Full-size sheets (input / v1-CB / v2 / reference): `results/v2_crop384/compare_test/` and `compare_val/`.

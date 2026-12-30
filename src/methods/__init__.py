@@ -14,11 +14,21 @@ from . import baselines, v1_classical
 #   A list means: pass those keys of the config section as keyword arguments.
 #   SECTION means: pass the whole (nested) config section as the argument `cfg`.
 SECTION = "section"
+
+
+def _v2_enhance(image, cfg):
+    """v2 (U-Net); imported on first use so that the classical methods do not need PyTorch."""
+    from . import v2_unet
+
+    return v2_unet.enhance(image, cfg)
+
+
 _REGISTRY = {
     "v1": (v1_classical.enhance, SECTION),
     "v1_original": (v1_classical.enhance, SECTION),
     "v1_fixed": (v1_classical.enhance, SECTION),
     "v1_fixed_blotch": (v1_classical.enhance, SECTION),  # main method
+    "v2": (_v2_enhance, SECTION),
     "identity": (baselines.identity, []),
     "gamma_fixed": (baselines.gamma, ["gamma"]),
     "gamma_tuned": (baselines.gamma, ["gamma"]),
@@ -31,6 +41,7 @@ DEFAULT_CONFIGS = {
     "v1_original": "configs/v1_original.yaml",
     "v1_fixed": "configs/v1_fixed.yaml",
     "v1_fixed_blotch": "configs/v1_fixed_blotch.yaml",
+    "v2": "configs/v2.yaml",
     "identity": "configs/baselines.yaml",
     "gamma_fixed": "configs/baselines.yaml",
     "gamma_tuned": "configs/baselines.yaml",

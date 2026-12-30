@@ -12,3 +12,5 @@ PSNR 18.065 ± 3.153 dB | SSIM 0.7655 ± 0.0983 | 29.81 ms/image
 PSNR 18.691 ± 3.478 dB | SSIM 0.7718 ± 0.0928 | 34.37 ms/image
 == v1_fixed_blotch
 PSNR 18.581 ± 3.391 dB | SSIM 0.7600 ± 0.0868 | 35.78 ms/image
+== v2
+PSNR 21.526 ± 3.713 dB | SSIM 0.8317 ± 0.0800 | 654.71 ms/image
